@@ -60,12 +60,7 @@
   2. หาก `priority` เท่ากัน ให้เรียงตามเวลา `statusTimestamps.WAITING_DOCTOR` จากน้อยไปมาก (First-In, First-Out)
 * **BR-04 (Cancellation Policy):** ผู้ป่วยยกเลิกได้เฉพาะคิว `BOOKED`; เจ้าหน้าที่สามารถยกเลิกคิว `BOOKED`, `CHECKED_IN`, `TRIAGE`, หรือ `WAITING_DOCTOR` ได้ โดยทั้งสองฝ่าย **MUST NOT** ยกเลิกคิวตั้งแต่ `IN_CONSULTATION` เป็นต้นไป สถานะ `COMPLETED` และ `CANCELLED` เป็น terminal state
 * **BR-05 (Room Assignment Constraint):** ระบบ **MUST NOT** อนุญาตให้เปลี่ยนสถานะคิวเป็น `IN_CONSULTATION` หากไม่มีห้องตรวจ `AVAILABLE` ใน `departmentId` เดียวกันและผูกกับ `doctorId` ของคิว หากเจ้าหน้าที่เลือกห้องเอง ห้องนั้นต้องผ่านเงื่อนไขเดียวกัน; ห้ามเลือกห้อง `BUSY` หรือ `BREAK`
-* **BR-06 (Wait Time Calculation Formula):** ระบบ **SHALL** คำนวณเวลารอโดยประมาณ (นาที) ของคิวเป้าหมาย $T$ เมื่อ `T.status === WAITING_DOCTOR` ดังนี้:
-  $$\text{WaitTime}(T) = \left\lceil \frac{Q_{\text{ahead}}(T) \times \text{AvgMinutes}(D)}{\max(1, R_{\text{active}}(D))} \right\rceil$$
-  โดยที่:
-  * $Q_{\text{ahead}}(T)$ = จำนวนคิวในแผนก $D$ ที่มีสถานะ `CHECKED_IN`, `TRIAGE`, หรือ `WAITING_DOCTOR` ซึ่งถูกเช็กอินก่อน `T` โดยเรียงตาม `statusTimestamps.CHECKED_IN` จากเก่าไปใหม่; เมื่อเวลาเท่ากันเรียงตาม `createdAt` และ `id` ตามลำดับ คิว `BOOKED` ไม่นับรวม
-  * $\text{AvgMinutes}(D)$ = ค่าเวลาเฉลี่ยต่อเคสของแผนก $D$ (`avgMinutesPerCase > 0`)
-  * $R_{\text{active}}(D)$ = จำนวนห้องตรวจในแผนก $D$ ที่มีสถานะ `AVAILABLE` หรือ `BUSY` (ไม่นับ `BREAK`); ใช้ `max(1, R_active)` ตามสูตรเพื่อป้องกันหารศูนย์
+
 
 
 ### 3.1 Demo Data, Time Slots & Persistence Clarifications
