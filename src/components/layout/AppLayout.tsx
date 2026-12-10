@@ -1,0 +1,32 @@
+import { NavLink, Outlet } from 'react-router'
+
+const linkClassName = ({ isActive }: { isActive: boolean }) =>
+  `rounded-md px-3 py-2 text-sm font-medium ${
+    isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:text-slate-900'
+  }`
+
+export function AppLayout() {
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <nav
+          aria-label="เมนูหลัก"
+          className="mx-auto flex max-w-5xl items-center gap-2 px-6 py-4"
+        >
+          <NavLink className="mr-auto text-lg font-bold text-blue-700" to="/">
+            MedQueue
+          </NavLink>
+          <NavLink className={linkClassName} to="/book">
+            จองคิว
+          </NavLink>
+          <NavLink className={linkClassName} to="/clinic/board">
+            เจ้าหน้าที่
+          </NavLink>
+        </nav>
+      </header>
+      <main className="mx-auto max-w-5xl px-6 py-10">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
