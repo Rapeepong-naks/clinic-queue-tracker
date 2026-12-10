@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS) & Product Backlog
 
 **System Name:** Clinic Queue & Care Status Tracker (MedQueue)  
-**Version:** 2.1.0 (Revised) 
+**Version:** 3.0.0 (4-day student MVP)
 **Document type:** Student project SRS / RFC 2119 (`MUST`, `SHALL`, `MUST NOT`) / Gherkin AC  
 
 ---
@@ -9,16 +9,25 @@
 ## 1. System Scope & Architectural Constraints
 
 ### 1.1 System Definition
-**MedQueue** เป็นระบบบริหารจัดการคิวและติดตามสถานะการรักษาสำหรับคลินิก (Single-Page Application) พัฒนาด้วย **React** โดยทำงานบนสถาปัตยกรรม Client-Side State Management ร่วมกับ `localStorage` Persistence โดยเป็นระบบสาธิตบน browser เดียว ไม่รองรับการ sync ข้ามเครื่องหรือการยืนยันตัวตนจริง
+**MedQueue** เป็นเว็บแอปสำหรับจัดการการจองและติดตามสถานะคิวของคลินิก ผู้ป่วยสามารถจองคิว ตรวจสอบสถานะ และยกเลิกคิวตามเงื่อนไข ส่วนเจ้าหน้าที่สามารถดูคิวและอัปเดตสถานะการให้บริการได้ ระบบนี้เป็นแอปสาธิตฝั่ง client โดยใช้ `json-server` เป็น REST API สำหรับจัดเก็บข้อมูล ไม่มีการยืนยันตัวตนจริงหรือการรับประกันความปลอดภัยของข้อมูลทางการแพทย์
 
 ### 1.2 Architectural Constraints (ข้อบังคับเชิงสถาปัตยกรรม)
-* **AC-01 (Client-Side Storage):** ระบบ **MUST** จัดเก็บและซิงโครไนซ์ State ทั้งหมดลงใน `localStorage` ภายใต้ Key `medqueue_v1_state` ทันทีที่มีการ Mutation ข้อมูล
-* **AC-02 (Deterministic Routing):** ระบบ **MUST** จัดการ URL Routing ผ่าน `react-router-dom` โดยแยก Namespace ระหว่าง Public (`/`), Patient (`/book`, `/queue/:ticketId`, `/history`), และ Clinic Operations (`/clinic/*`)
-* **AC-03 (Demo Role Enforcement):** Role เป็นเพียงตัวจำลองเพื่อสาธิต ไม่ใช่ authentication/security จริง ระบบ **MUST NOT** แสดง Route `/clinic/*` เมื่อ `role === 'PATIENT'`; การเข้าถึงโดยตรง **SHALL** Redirect ไป `/` และเมื่อสลับ Role เป็น `STAFF` ให้พาไป `/clinic/board`
+* **AC-01 (Persistence):** MVP ใช้ `json-server` เป็นแหล่งข้อมูลหลักและ REST API สำหรับรายการคิว; ไม่เก็บข้อมูลคิวซ้ำใน `localStorage` ส่วน UI state ชั่วคราวเก็บใน Context/Reducer ได้
+* **AC-02 (Routing):** ใช้ React Router Data Mode กับ routes `/`, `/book`, `/queue/:ticketId`, และ `/clinic/board` โดย loader/action เป็นจุดอ่านและเปลี่ยนข้อมูลผ่าน API
+* **AC-03 (Demo Role):** มีตัวสลับ Patient/Staff เพื่อสาธิตเท่านั้น ไม่ใช่ระบบยืนยันตัวตนจริง; จำกัดหน้า clinic ตาม role ที่เลือก
+* **AC-04 (Scope):** MVP ใช้แผนกเดียวและห้องตรวจจำลอง 1 ห้อง เพื่อลดงาน domain logic และให้ flow หลักเสร็จในเวลาที่กำหนด
 
 ---
 
-## 2. Domain State Machine & Transition Matrix
+## 2. MVP Queue Lifecycle
+
+เพื่อให้ทำเสร็จในเวลาที่มี MVP ใช้สถานะ 5 ขั้น: `BOOKED` → `CHECKED_IN` → `WAITING_DOCTOR` → `IN_CONSULTATION` → `COMPLETED`; อนุญาตให้ยกเลิกได้ก่อน `IN_CONSULTATION` โดยเปลี่ยนเป็น `CANCELLED` การเปลี่ยนสถานะอื่นต้องถูกปฏิเสธและแจ้งผู้ใช้
+
+ข้อมูลขั้นต่ำของคิว: `id`, `ticketNumber`, `patientName`, `department`, `appointmentDate`, `timeSlot`, `status`, `createdAt` ใช้แผนกเดียวและ slot ตัวอย่างคงที่; ป้องกันการจอง slot ซ้ำที่ยังไม่ถูกยกเลิก
+
+รายละเอียด state machine 8 สถานะ, triage, priority และการจัดการห้องในส่วนถัดไปเป็นแนวทางต่อยอด ไม่ใช่เงื่อนไขผ่าน MVP
+
+## 3. Future Domain State Machine & Transition Matrix
 
 ### 2.1 Ticket Lifecycle States
 คิวทุกใบ (`QueueTicket`) **MUST** มีสถานะใดสถานะหนึ่งจาก 8 สถานะต่อไปนี้เท่านั้น:
@@ -51,7 +60,7 @@
 
 ---
 
-## 3. Business Rules (กฎทางธุรกิจที่ต้องบังคับใช้)
+## 4. Future Business Rules (กฎทางธุรกิจสำหรับการต่อยอด)
 
 * **BR-01 (Ticket Number Generation):** รหัสคิว **MUST** สร้างในรูปแบบ `[DEPT_CODE]-[3_DIGIT_SEQUENCE]` (เช่น `MED-001`, `DEN-012`) โดยเลขลำดับจะนับเพิ่มทีละ 1 แยกตาม `departmentId` และ `appointmentDate`
 * **BR-02 (Double-Booking Prevention):** ระบบ **MUST NOT** อนุญาตให้จองคิวออนไลน์ (`visitType = 'ONLINE'`) ใน `doctorId`, `appointmentDate`, และ `timeSlot` เดียวกัน หากมีคิวอื่นที่ `status !== 'CANCELLED'` ครอบครองอยู่แล้ว
@@ -63,7 +72,7 @@
 
 
 
-### 3.1 Demo Data, Time Slots & Persistence Clarifications
+### 4.1 Future Demo Data & Persistence Notes
 * เวลาอ้างอิงใช้เวลาท้องถิ่นของ browser; วันที่จัดเก็บเป็น `YYYY-MM-DD` และ timestamp เป็น ISO-8601
 * Booking รองรับวันตั้งแต่วันนี้ถึง 30 วันข้างหน้า และ time slot คงที่ `09:00`, `10:00`, `11:00`, `13:00`, `14:00`, `15:00`; คลินิกเปิดทุกวันเพื่อให้ demo ได้ง่าย
 * `WALK-IN` ไม่จอง time slot และไม่นับเป็นการจองซ้ำใน BR-02; เลขคิวของ walk-in ใช้ `appointmentDate` ของวันที่เช็กอิน
@@ -74,7 +83,7 @@
 
 ---
 
-## 4. Functional Requirements & Routing Specification
+## 5. Functional Requirements & Routing Specification (Backlog Reference)
 
 ### 4.1 Route Specification Matrix
 
@@ -102,7 +111,7 @@
 
 ---
 
-## 5. Data Models (TypeScript Interfaces)
+## 6. Data Models (TypeScript Interfaces)
 
 ```typescript
 export type UserRole = 'PATIENT' | 'STAFF';
@@ -166,7 +175,7 @@ export interface QueueTicket {
 
 ---
 
-## 6. Product Backlog (INVEST & Gherkin Acceptance Criteria)
+## 7. Legacy Backlog Reference (Future Scope)
 
 ### Epic 1: Foundation, State Engine & Access Control
 
@@ -269,7 +278,32 @@ export interface QueueTicket {
 
 ---
 
-## 7. Recommended React Architecture & Folder Structure
+## 8. Implementation Backlog
+
+สถานะเริ่มต้นของทุกงานคือ `Todo`; อัปเดตเป็น `In Progress`, `Review`, `Done` หรือ `Blocked` ได้ Estimate เป็น story points สำหรับเทียบขนาดงาน ไม่ใช่จำนวนชั่วโมง
+
+| ID | Epic | งาน | Priority | Estimate | Depends on | รายละเอียดย่อย | Acceptance criteria |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| PB-01 | Foundation | ตั้งค่าแอปและคำสั่งเริ่มระบบ | P0 | 2 SP | — | สร้าง React app; ติดตั้ง Tailwind, React Router, json-server; เพิ่ม `db.json` และ scripts สำหรับ frontend/API | ทั้งสอง server เริ่มด้วยคำสั่งใน README; `/` render ได้; API คืน seed queues; ตั้งเครื่องตาม README ได้ |
+| PB-02 | Foundation | กำหนด schema และ API contract | P0 | 2 SP | PB-01 | ตกลง fields/status/endpoint/ticket format; เพิ่ม types และ seed records | Queue มี `id`, `ticketNumber`, `patientName`, `department`, `appointmentDate`, `timeSlot`, `status`, `createdAt`, `updatedAt`; seed และ app ใช้ schema เดียวกัน |
+| PB-03 | App shell | ทำ layout, navigation และ routes | P0 | 3 SP | PB-01 | ทำ responsive shell; routes `/`, `/book`, `/queue/:ticketId`, `/clinic/board`, not-found; ตั้ง Router Data Mode | ทุก route เปิดได้; unknown URL แสดง not-found; deep link refresh ได้; navigation ไปหน้าหลักได้ |
+| PB-04 | App shell | Demo role ด้วย Context และ Reducer | P0 | 3 SP | PB-03 | สร้าง provider/reducer/actions; role switcher Patient/Staff; จำกัดหน้า clinic | ค่าเริ่มต้น Patient; สลับ role แล้วเมนู/สิทธิ์เปลี่ยน; Patient เข้า clinic ไม่ได้; role ระบุว่าเป็น demo; ไม่เก็บ queue ซ้ำใน Context |
+| PB-05 | Booking | โหลดและแสดง slot ว่าง | P0 | 3 SP | PB-02, PB-03 | ใช้ route `loader` โหลดคิว; กำหนดแผนกและ slot; คำนวณ slot จาก booking ที่ไม่ cancelled | slot ซ้ำเลือกไม่ได้; slot ของ cancelled กลับมาเลือกได้; มี loading, empty และ API error states |
+| PB-06 | Booking | สร้างการจองพร้อม validation | P0 | 5 SP | PB-05 | ฟอร์มชื่อ/วันที่/slot; validate; route `action` สร้างข้อมูล; สร้าง ticket number; redirect | ข้อมูลผิดมี inline error; slot ไม่ว่างถูกปฏิเสธ; API error แสดงและคงค่าฟอร์ม; กัน double submit; สำเร็จแล้วบันทึกและเปิด ticket |
+| PB-07 | Patient ticket | แสดง ticket และสถานะ | P0 | 3 SP | PB-02, PB-06 | โหลดตาม `ticketId`; แสดงเลขคิว ชื่อ วันเวลา สถานะ; รองรับ not found/API error | ID ถูกต้องแสดงข้อมูลครบ; ID ผิดแสดง not-found พร้อมกลับ; API error มี retry; refresh แล้วยังเห็น ticket เดิม |
+| PB-08 | Patient ticket | ยกเลิก booking | P0 | 3 SP | PB-07 | เพิ่ม confirmation; update ผ่าน route `action`; ซ่อน/ปิดปุ่มตามสถานะ | `BOOKED` ยกเลิกได้; หลัง check-in/เริ่มตรวจยกเลิกไม่ได้; สำเร็จแล้วสถานะเปลี่ยนและ slot ว่าง; API error แสดงชัดเจน |
+| PB-09 | Staff operations | แสดงคิวบน staff board | P0 | 5 SP | PB-02, PB-04 | ใช้ route `loader`; แสดงเลขคิว ชื่อ เวลา สถานะ; แยก active/completed/cancelled | ข้อมูลมาจาก API; มี empty state; API failure แสดง error และวิธี retry |
+| PB-10 | Staff operations | เปลี่ยนสถานะตาม lifecycle | P0 | 5 SP | PB-09 | pure transition validator; action ต่อสถานะที่อนุญาต; API update; revalidate loader | flow `BOOKED` → `CHECKED_IN` → `WAITING_DOCTOR` → `IN_CONSULTATION` → `COMPLETED`; cancel ก่อน consultation; terminal ไปต่อไม่ได้; invalid transition ไม่เปลี่ยนข้อมูล; API error แสดง |
+| PB-11 | UX | UI Tailwind และ responsive | P0 | 3 SP | PB-03 | กำหนด spacing/color/type; style navigation/form/badge/feedback; ตรวจ focus/labels | ใช้ได้บนมือถือและ desktop; input มี label; error ผูกกับ field; ปุ่มมี focus/disabled state; สถานะมีข้อความกำกับสี |
+| PB-12 | Delivery | เตรียม flow สาธิต | P0 | 3 SP | PB-06–PB-10 | seed/reset instructions; ไล่ flow booking ถึง completion; ตรวจ validation, duplicate, missing ID, API down; บันทึก known issues | สาธิตจาก seed จนจบได้; error cases แสดง feedback; reload แล้วยังมีข้อมูลผ่าน json-server; แจ้ง P0 ที่ยังไม่เสร็จ |
+| PB-13 | Enhancement | ค้นหาและกรองคิว | P1 | 2 SP | PB-09 | ค้นชื่อ/เลขคิว; filter สถานะ | ค้นหาและ filter ทำงานร่วมกัน; ล้างค่าแล้วคืนรายการ; ไม่มีผลลัพธ์แสดงข้อความ |
+| PB-14 | Enhancement | ลงทะเบียน Walk-in | P2 | 3 SP | PB-10 | ฟอร์ม walk-in; สร้างคิวผ่าน API | Staff สร้างด้วยชื่อผู้ป่วยได้; สถานะเริ่ม `CHECKED_IN`; validation/API error ทำงาน |
+| PB-15 | Enhancement | ประวัติการจอง | P2 | 3 SP | PB-07 | ค้นรายการเก่าตามชื่อหรือเลขคิว; link ไป ticket | เปิด ticket จากผลลัพธ์ได้; รองรับ no results และ API error |
+| PB-16 | Enhancement | หลายแผนกและห้องตรวจ | P2 | 5 SP | PB-10 | เพิ่ม department/room data; เลือกห้องว่างและผูกกับคิว | เลือกได้เฉพาะห้องว่างของแผนกนั้น; ห้องที่ถูกใช้แล้วเลือกซ้ำไม่ได้ |
+
+การติดตามผู้รับผิดชอบและสถานะงานแยกไว้ใน `WORK-TRACKER.md`
+
+## 9. Recommended React Architecture & Folder Structure
 
 ```text
 src/
@@ -295,20 +329,29 @@ src/
 └── main.tsx
 ```
 
-## 8. MVP Scope & Definition of Done
+## 9. MVP Scope & Definition of Done
 
-### 8.1 Must-have (P0)
-1. React SPA, route handling, demo role switcher and route guard.
-2. Deterministic seed data, centralized state mutations and localStorage persistence/reset.
-3. Booking with validation, slot availability, ticket numbering and cancellation policy.
-4. Ticket tracker with status, queue position and estimated wait time.
-5. Clinic board covering the permitted status transitions and room assignment.
-6. Public monitor showing active consultations and the next three waiting tickets per department.
+### 9.1 Must-have (P0)
+1. React SPA ใช้ Tailwind CSS และ React Router Data Mode
+2. ใช้ `json-server` เก็บคิวและ REST API เป็นแหล่งข้อมูลหลัก; มี seed data สำหรับสาธิต
+3. ใช้ Context และ `useReducer` กับ state ที่แชร์กันอย่างมีเหตุผล (เช่น role/demo UI state) โดยไม่ทำสำเนาคิวที่ API เป็นเจ้าของ
+4. หน้าจองคิว มี validation ชื่อผู้ป่วย วันที่และช่วงเวลา พร้อมป้องกัน slot ซ้ำ
+5. หน้า ticket แสดงหมายเลขคิวและสถานะ; หน้าเจ้าหน้าที่เปลี่ยนสถานะตาม flow ที่กำหนด และยกเลิกคิวก่อนเริ่มตรวจได้
+6. รองรับ loading, empty state, API error, route not found และ validation error ด้วยข้อความที่ผู้ใช้เข้าใจได้
 
-### 8.2 Should-have (P1)
-Walk-in registration, room controls, priority escalation, visit history, and board filters.
+### 9.2 Should-have (P1)
+ค้นหาคิวหรือกรองตามสถานะ, คิวตัวอย่างหลายรายการ และการจัดรูปแบบหน้าจอสำหรับมือถือ
 
-### 8.3 Could-have (P2)
-Daily analytics and actual average wait calculation.
+### 9.3 Could-have (P2)
+Walk-in, ประวัติการเข้ารับบริการ, หลายแผนก/หลายห้อง, priority queue, analytics และคำนวณเวลารอ
 
-งานถือว่า MVP เสร็จเมื่อผู้ใช้สาธิต flow ตั้งแต่จอง → เช็กอิน → คัดกรอง → รอแพทย์ → ตรวจ → รับยา/ชำระ → เสร็จได้ รวมทั้งทดสอบการยกเลิกและการไม่มีห้องว่าง โดยข้อมูลยังอยู่หลัง reload หน้าใน browser เดิม
+### 9.4 Suggested 4-day plan (ทีม 2 คน)
+| วัน | เป้าหมาย |
+| :--- | :--- |
+| 1 | ตกลง schema/routes, ตั้ง React + Tailwind + Router + json-server และทำ layout/seed data |
+| 2 | ทำหน้า booking, validation, สร้างคิวผ่าน API และแสดง ticket |
+| 3 | ทำหน้า staff board, เปลี่ยนสถานะ/ยกเลิก และต่อ Context/Reducer ตาม state ที่ตกลง |
+| 4 | รวมงาน, เติม loading/error/empty/not-found states, เก็บ responsive UI และซ้อม demo |
+
+### 9.5 Definition of Done
+ผู้ใช้จองคิวได้โดยข้อมูลผิดหรือ slot ซ้ำถูกปฏิเสธ ดู ticket ได้ และเจ้าหน้าที่เปลี่ยนสถานะจนเสร็จหรือยกเลิกได้ ข้อมูลคิวยังอยู่หลัง reload ผ่าน `json-server`; เมื่อ API ใช้งานไม่ได้หรือ route ไม่พบ แอปแสดงข้อผิดพลาดที่เหมาะสม
