@@ -1,0 +1,37 @@
+{
+  "queues": [
+    {
+      "id": "demo-001",
+      "ticketNumber": "MED-001",
+      "patientName": "สมชาย ใจดี",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "09:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-11T09:00:00.000Z",
+      "updatedAt": "2026-12-11T09:00:00.000Z"
+    },
+    {
+      "id": "demo-002",
+      "ticketNumber": "MED-002",
+      "patientName": "สุดา รักสุขภาพ",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "10:00",
+      "status": "CHECKED_IN",
+      "createdAt": "2026-12-11T09:05:00.000Z",
+      "updatedAt": "2026-12-11T09:05:00.000Z"
+    },
+    {
+      "id": "demo-003",
+      "ticketNumber": "MED-003",
+      "patientName": "อรุณ สุขใจ",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "11:00",
+      "status": "WAITING_DOCTOR",
+      "createdAt": "2026-12-11T09:10:00.000Z",
+      "updatedAt": "2026-12-11T09:10:00.000Z"
+    }
+  ]
+}
