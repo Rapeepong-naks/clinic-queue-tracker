@@ -111,71 +111,60 @@
 
 ---
 
-## 6. Data Models (TypeScript Interfaces)
+## 6. MVP Queue Schema and API Contract
+
+ข้อมูลคิวของ MVP เก็บใน collection `queues` ของ `db.json` และอ่าน/แก้ไขผ่าน `json-server` เท่านั้น รูปแบบข้อมูลใน seed และ TypeScript ต้องตรงกัน:
+
+| Field | Type | Contract |
+| :--- | :--- | :--- |
+| `id` | `string` | รหัสรายการที่ API ใช้ค้นหา เช่น `demo-001` |
+| `ticketNumber` | `string` | เลขคิวที่แสดงแก่ผู้ใช้ รูปแบบ `^[A-Z]{3}-\d{3}$` เช่น `MED-001` |
+| `patientName` | `string` | ชื่อผู้ป่วย |
+| `department` | `string` | ชื่อแผนก; MVP ใช้แผนกเดียว |
+| `appointmentDate` | `string` | วันที่นัด รูปแบบ `YYYY-MM-DD` |
+| `timeSlot` | `string` | เวลานัด รูปแบบ `HH:mm` |
+| `status` | `QueueStatus` | หนึ่งในสถานะ MVP ด้านล่าง |
+| `createdAt` | `string` | เวลา ISO-8601 ที่สร้างรายการ |
+| `updatedAt` | `string` | เวลา ISO-8601 ที่แก้รายการล่าสุด |
+
+สถานะที่รองรับใน MVP คือ `BOOKED`, `CHECKED_IN`, `WAITING_DOCTOR`, `IN_CONSULTATION`, `COMPLETED` และ `CANCELLED` โดย `CANCELLED` ใช้ยกเลิกก่อนเริ่มตรวจ ส่วน `TRIAGE`, `PHARMACY_BILLING`, priority, doctor และ room เป็นขอบเขตต่อยอด ไม่รวมใน schema ของ PB-02
+
+| Method | Endpoint | ใช้ทำอะไร |
+| :--- | :--- | :--- |
+| `GET` | `/queues` | อ่านคิวทั้งหมด |
+| `GET` | `/queues/:id` | อ่านคิวหนึ่งรายการด้วย `id` |
+| `POST` | `/queues` | สร้างคิว โดยส่งข้อมูลตาม `QueueTicket` |
+| `PATCH` | `/queues/:id` | แก้เฉพาะฟิลด์ที่เปลี่ยน เช่น `status` และ `updatedAt` |
+
+`ticketNumber` เป็นรหัสแสดงผล ไม่ใช่ `id` ที่ใช้กับ `/queues/:id`. การตรวจ slot ซ้ำและการสร้างเลขคิวจะถูกทำใน PB-05/PB-06 ตาม backlog
+
+## 7. Data Models (TypeScript Interfaces)
 
 ```typescript
-export type UserRole = 'PATIENT' | 'STAFF';
-
 export type QueueStatus =
   | 'BOOKED'
   | 'CHECKED_IN'
-  | 'TRIAGE'
   | 'WAITING_DOCTOR'
   | 'IN_CONSULTATION'
-  | 'PHARMACY_BILLING'
   | 'COMPLETED'
   | 'CANCELLED';
-
-export type VisitType = 'ONLINE' | 'WALK_IN';
-export type PriorityLevel = 'NORMAL' | 'URGENT';
-export type RoomStatus = 'AVAILABLE' | 'BUSY' | 'BREAK';
-
-export interface Department {
-  id: string;
-  code: string;               // 3 uppercase letters e.g., "MED", "DEN", "PHY"
-  name: string;
-  avgMinutesPerCase: number;  // Integer (1..180)
-}
-
-export interface Doctor {
-  id: string;
-  name: string;
-  departmentId: string;
-  specialty: string;
-}
-
-export interface ClinicRoom {
-  id: string;
-  roomNumber: string;
-  departmentId: string;
-  doctorId: string;
-  status: RoomStatus;
-  currentTicketId: string | null;
-}
 
 export interface QueueTicket {
   id: string;
   ticketNumber: string;       // Format: ^[A-Z]{3}-\d{3}$
   patientName: string;
-  phone: string;
-  symptoms: string;
-  departmentId: string;
-  doctorId: string;
+  department: string;
   appointmentDate: string;    // Format: YYYY-MM-DD
-  timeSlot: string;           // Format: HH:mm or "WALK-IN"
-  visitType: VisitType;
-  priority: PriorityLevel;
+  timeSlot: string;           // Format: HH:mm
   status: QueueStatus;
-  roomId: string | null;
   createdAt: string;          // ISO-8601
   updatedAt: string;          // ISO-8601
-  statusTimestamps: Partial<Record<QueueStatus, string>>;
 }
 ```
 
 ---
 
-## 7. Legacy Backlog Reference (Future Scope)
+## 8. Legacy Backlog Reference (Future Scope)
 
 ### Epic 1: Foundation, State Engine & Access Control
 
@@ -278,7 +267,7 @@ export interface QueueTicket {
 
 ---
 
-## 8. Implementation Backlog
+## 9. Implementation Backlog
 
 สถานะเริ่มต้นของทุกงานคือ `Todo`; อัปเดตเป็น `In Progress`, `Review`, `Done` หรือ `Blocked` ได้ Estimate เป็น story points สำหรับเทียบขนาดงาน ไม่ใช่จำนวนชั่วโมง
 
@@ -303,7 +292,7 @@ export interface QueueTicket {
 
 การติดตามผู้รับผิดชอบและสถานะงานแยกไว้ใน `WORK-TRACKER.md`
 
-## 9. Recommended React Architecture & Folder Structure
+## 10. Recommended React Architecture & Folder Structure
 
 ```text
 src/
@@ -329,7 +318,7 @@ src/
 └── main.tsx
 ```
 
-## 9. MVP Scope & Definition of Done
+## 11. MVP Scope & Definition of Done
 
 ### 9.1 Must-have (P0)
 1. React SPA ใช้ Tailwind CSS และ React Router Data Mode

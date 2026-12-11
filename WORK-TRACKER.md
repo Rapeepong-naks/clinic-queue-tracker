@@ -7,8 +7,8 @@
 | เสร็จ | ID | งาน | ผู้รับผิดชอบ |
 | :---: | :--- | :--- | :--- |
 | - [x] | PB-01 | ตั้งค่าแอปและคำสั่งเริ่มระบบ | |
-| - [ ] | PB-02 | กำหนด schema และ API contract | |
-| - [ ] | PB-03 | ทำ layout, navigation และ routes | |
+| - [x] | PB-02 | กำหนด schema และ API contract | |
+| - [x] | PB-03 | ทำ layout, navigation และ routes | |
 | - [ ] | PB-04 | Demo role ด้วย Context และ Reducer | |
 | - [ ] | PB-05 | โหลดและแสดง slot ว่าง | |
 | - [ ] | PB-06 | สร้างการจองพร้อม validation | |
@@ -30,4 +30,4 @@
 
 ## Commit convention
 
-ใช้รูปแบบ commit เดิมของ repository: `Update[NNN] - <short description>` โดยเพิ่มเลขลำดับถัดไปจาก commit ล่าสุด และเขียนคำอธิบายสั้น ๆ เป็นภาษาอังกฤษ ตัวอย่าง: `Update[033] - add implementation backlog`.
+ใช้รูปแบบ commit เดิมของ repository: `Update[NNN] - <short description>` โดยเพิ่มเลขลำดับถัดไปจาก commit ล่าสุด และเขียนคำอธิบายสั้น ๆ เป็นภาษาอังกฤษ ตัวอย่าง: `Update[032] - add implementation backlog`.
