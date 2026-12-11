@@ -8,7 +8,7 @@
 | :---: | :--- | :--- | :--- |
 | - [x] | PB-01 | ตั้งค่าแอปและคำสั่งเริ่มระบบ | |
 | - [x] | PB-02 | กำหนด schema และ API contract | |
-| - [ ] | PB-03 | ทำ layout, navigation และ routes | |
+| - [x] | PB-03 | ทำ layout, navigation และ routes | |
 | - [ ] | PB-04 | Demo role ด้วย Context และ Reducer | |
 | - [ ] | PB-05 | โหลดและแสดง slot ว่าง | |
 | - [ ] | PB-06 | สร้างการจองพร้อม validation | |

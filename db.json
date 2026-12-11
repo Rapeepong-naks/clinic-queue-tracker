@@ -1,7 +1,7 @@
 {
   "queues": [
     {
-      "id": "demo-001",
+      "id": "1",
       "ticketNumber": "MED-001",
       "patientName": "สมชาย ใจดี",
       "department": "ทั่วไป",
@@ -12,7 +12,7 @@
       "updatedAt": "2026-12-11T09:00:00.000Z"
     },
     {
-      "id": "demo-002",
+      "id": "2",
       "ticketNumber": "MED-002",
       "patientName": "สุดา รักสุขภาพ",
       "department": "ทั่วไป",
@@ -23,7 +23,7 @@
       "updatedAt": "2026-12-11T09:05:00.000Z"
     },
     {
-      "id": "demo-003",
+      "id": "3",
       "ticketNumber": "MED-003",
       "patientName": "อรุณ สุขใจ",
       "department": "ทั่วไป",
@@ -32,6 +32,83 @@
       "status": "WAITING_DOCTOR",
       "createdAt": "2026-12-11T09:10:00.000Z",
       "updatedAt": "2026-12-11T09:10:00.000Z"
+    },
+    {
+      "id": "4",
+      "ticketNumber": "MED-004",
+      "patientName": "กมลวรรณ แสงทอง",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "13:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-11T09:15:00.000Z",
+      "updatedAt": "2026-12-11T09:15:00.000Z"
+    },
+    {
+      "id": "5",
+      "ticketNumber": "MED-005",
+      "patientName": "ธนกฤต พูนผล",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "14:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-11T09:20:00.000Z",
+      "updatedAt": "2026-12-11T09:20:00.000Z"
+    },
+    {
+      "id": "6",
+      "ticketNumber": "MED-006",
+      "patientName": "พิมพ์ชนก วัฒนะ",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-15",
+      "timeSlot": "15:00",
+      "status": "IN_CONSULTATION",
+      "createdAt": "2026-12-11T09:25:00.000Z",
+      "updatedAt": "2026-12-11T09:25:00.000Z"
+    },
+    {
+      "id": "7",
+      "ticketNumber": "MED-007",
+      "patientName": "วรพล มีสุข",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-10",
+      "timeSlot": "09:00",
+      "status": "COMPLETED",
+      "createdAt": "2026-12-10T08:30:00.000Z",
+      "updatedAt": "2026-12-10T10:15:00.000Z"
+    },
+    {
+      "id": "8",
+      "ticketNumber": "MED-008",
+      "patientName": "ณัฐกานต์ ใจเย็น",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-16",
+      "timeSlot": "11:00",
+      "status": "CANCELLED",
+      "createdAt": "2026-12-11T09:30:00.000Z",
+      "updatedAt": "2026-12-11T09:45:00.000Z"
+    },
+    {
+      "id": "9",
+      "ticketNumber": "MED-009",
+      "patientName": "ปกรณ์ ศรีสุข",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-16",
+      "timeSlot": "09:00",
+      "status": "WAITING_DOCTOR",
+      "createdAt": "2026-12-11T09:35:00.000Z",
+      "updatedAt": "2026-12-11T09:35:00.000Z"
+    },
+    {
+      "id": "10",
+      "ticketNumber": "MED-010",
+      "patientName": "รัตนา พรหมดี",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-16",
+      "timeSlot": "10:00",
+      "status": "CHECKED_IN",
+      "createdAt": "2026-12-11T09:40:00.000Z",
+      "updatedAt": "2026-12-11T09:40:00.000Z"
     }
   ]
 }
