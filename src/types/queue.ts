@@ -7,6 +7,7 @@ export type QueueStatus =
   | 'CANCELLED'
 
 export interface QueueTicket {
+
   id: string
   ticketNumber: string
   patientName: string
