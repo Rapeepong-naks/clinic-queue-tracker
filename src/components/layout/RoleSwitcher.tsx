@@ -3,14 +3,40 @@ import { useRole } from '../../context/useRole'
 export function RoleSwitcher() {
   const { role, toggleRole } = useRole()
 
-  const currentRole = role === 'PATIENT' ? 'ผู้ป่วย' : 'เจ้าหน้าที่'
-  const nextRole = role === 'PATIENT' ? 'เจ้าหน้าที่' : 'ผู้ป่วย'
-
   return (
-    <div>
-      <span>โหมดสาธิต: {currentRole}</span>
-      <button type="button" onClick={toggleRole}>
-        สลับเป็น{nextRole}
+    <div
+      role="group"
+      aria-label="สลับบทบาท"
+      className="inline-flex rounded-md border border-slate-300 bg-slate-100 p-0.5 text-xs font-medium"
+    >
+      <button
+        type="button"
+        aria-pressed={role === 'PATIENT'}
+        onClick={() => {
+          if (role !== 'PATIENT') toggleRole()
+        }}
+        className={`rounded px-2.5 py-1 transition ${
+          role === 'PATIENT'
+            ? 'bg-white text-blue-700 shadow-sm'
+            : 'text-slate-600 hover:text-slate-900'
+        }`}
+      >
+        ผู้ป่วย
+      </button>
+
+      <button
+        type="button"
+        aria-pressed={role === 'STAFF'}
+        onClick={() => {
+          if (role !== 'STAFF') toggleRole()
+        }}
+        className={`rounded px-2.5 py-1 transition ${
+          role === 'STAFF'
+            ? 'bg-white text-blue-700 shadow-sm'
+            : 'text-slate-600 hover:text-slate-900'
+        }`}
+      >
+        เจ้าหน้าที่
       </button>
     </div>
   )
