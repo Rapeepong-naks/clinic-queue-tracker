@@ -109,6 +109,40 @@
       "status": "CHECKED_IN",
       "createdAt": "2026-12-11T09:40:00.000Z",
       "updatedAt": "2026-12-11T09:40:00.000Z"
+    },
+    {
+      "id": "Bh9_DSG7khg",
+      "ticketNumber": "MED-001",
+      "patientName": "sarah domines",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-17",
+      "timeSlot": "13:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-12T22:46:17.659Z",
+      "updatedAt": "2026-12-12T22:46:17.659Z"
+    },
+    {
+      "id": "OS8h-PYRHts",
+      "ticketNumber": "MED-011",
+      "patientName": "dq",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-16",
+      "timeSlot": "14:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-12T22:46:39.998Z",
+      "updatedAt": "2026-12-12T22:46:39.998Z"
+    },
+    {
+      "id": "d92RPohjRtU",
+      "ticketNumber": "MED-012",
+      "patientName": "Jeff Micer",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-16",
+      "timeSlot": "13:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-12T22:53:18.201Z",
+      "updatedAt": "2026-12-12T22:53:18.201Z"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

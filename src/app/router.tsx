@@ -6,8 +6,9 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { StaffBoardPage } from '../pages/StaffBoardPage'
 import { TicketPage } from '../pages/TicketPage'
 import { RequireRole } from '../components/layout/RequireRole'
-import { bookingLoader } from '../loader/bookingLoader'
+import { bookingLoader } from '../loaders/bookingLoader'
 import { bookingAction } from '../actions/bookingAction'
+import { ticketLoader } from '../loaders/ticketLoader'
 
 export const router = createBrowserRouter([
   {
@@ -20,7 +21,11 @@ export const router = createBrowserRouter([
         loader: bookingLoader,
         action: bookingAction,
       },
-      { path: 'queue/:ticketId', element: <TicketPage /> },
+      {
+        path: 'queue/:ticketId',
+        element: <TicketPage />,
+        loader: ticketLoader,
+      },
       { path: '*', element: <NotFoundPage /> },
       {
         element: <RequireRole allowedRole="STAFF" />,
