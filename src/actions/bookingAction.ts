@@ -1,0 +1,85 @@
+import { redirect, type ActionFunctionArgs } from 'react-router'
+import { createQueue, getQueues } from '../api/queues'
+import {
+  generateNextTicketNumber,
+  validateBookingInput,
+  type BookingFieldErrors,
+} from '../features/booking/bookingForm'
+import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
+import type { QueueTicket } from '../types/queue'
+
+export type BookingActionData = {
+  fieldErrors?: BookingFieldErrors
+  formError?: string
+  values?: {
+    patientName: string
+    department: string
+    appointmentDate: string
+    timeSlot: string
+  }
+}
+
+export async function bookingAction({
+  request,
+}: ActionFunctionArgs): Promise<BookingActionData | Response> {
+  const formData = await request.formData()
+
+  const patientName = String(formData.get('patientName') ?? '')
+  const department =
+    String(formData.get('department') ?? '') || CLINIC_DEPARTMENTS[0]
+  const appointmentDate = String(formData.get('appointmentDate') ?? '')
+  const timeSlot = String(formData.get('timeSlot') ?? '')
+
+  const values = { patientName, department, appointmentDate, timeSlot }
+  const fieldErrors = validateBookingInput(values)
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { fieldErrors, values }
+  }
+
+  try {
+    const latestQueues = await getQueues(request.signal)
+
+    const isSlotAlreadyBooked = latestQueues.some(
+      (queue) =>
+        queue.department === department &&
+        queue.appointmentDate === appointmentDate &&
+        queue.timeSlot === timeSlot &&
+        queue.status !== 'CANCELLED',
+    )
+
+    if (isSlotAlreadyBooked) {
+      return {
+        fieldErrors: {
+          timeSlot: 'ช่วงเวลานี้ถูกจองไปแล้ว กรุณาเลือกช่วงเวลาอื่น',
+        },
+        values,
+      }
+    }
+
+    const now = new Date().toISOString()
+    const newTicket: QueueTicket = {
+      id: crypto.randomUUID(),
+      ticketNumber: generateNextTicketNumber(
+        latestQueues,
+        department,
+        appointmentDate,
+      ),
+      patientName: patientName.trim(),
+      department,
+      appointmentDate,
+      timeSlot,
+      status: 'BOOKED',
+      createdAt: now,
+      updatedAt: now,
+    }
+
+    const created = await createQueue(newTicket, request.signal)
+    return redirect(`/queue/${created.id}`)
+  } catch {
+    return {
+      formError: 'ไม่สามารถบันทึกการจองได้ กรุณาลองใหม่อีกครั้ง',
+      values,
+    }
+  }
+}
