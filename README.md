@@ -6,6 +6,19 @@
 
 ---
 
+## Quick Start
+
+ต้องติดตั้ง Node.js `20.19+` หรือ `22.12+` พร้อม npm ก่อน จากโฟลเดอร์โปรเจกต์ให้รัน:
+
+```bash
+npm install
+npm run dev:all
+```
+
+คำสั่ง `dev:all` เปิดทั้งเว็บและ `json-server` พร้อมกัน เปิดเว็บที่ `http://localhost:5173` และดูข้อมูลคิวผ่าน `http://localhost:3001/queues` หรืออ่านรายการเดียว เช่น `http://localhost:3001/queues/1` กด `Ctrl+C` ใน terminal เพื่อหยุดทั้งสอง server
+
+---
+
 ## 1. System Scope & Architectural Constraints
 
 ### 1.1 System Definition
@@ -21,9 +34,16 @@
 
 ## 2. MVP Queue Lifecycle
 
-เพื่อให้ทำเสร็จในเวลาที่มี MVP ใช้สถานะ 5 ขั้น: `BOOKED` → `CHECKED_IN` → `WAITING_DOCTOR` → `IN_CONSULTATION` → `COMPLETED`; อนุญาตให้ยกเลิกได้ก่อน `IN_CONSULTATION` โดยเปลี่ยนเป็น `CANCELLED` การเปลี่ยนสถานะอื่นต้องถูกปฏิเสธและแจ้งผู้ใช้
+เพื่อให้ทำเสร็จในเวลาที่มี MVP ใช้สถานะ 5 ขั้น: `BOOKED` → `CHECKED_IN` → `WAITING_DOCTOR` → `IN_CONSULTATION` → `COMPLETED`; `CANCELLED` เป็นสถานะ terminal สำหรับคิวที่ถูกยกเลิก กติกาการยกเลิกคือ:
 
-ข้อมูลขั้นต่ำของคิว: `id`, `ticketNumber`, `patientName`, `department`, `appointmentDate`, `timeSlot`, `status`, `createdAt` ใช้แผนกเดียวและ slot ตัวอย่างคงที่; ป้องกันการจอง slot ซ้ำที่ยังไม่ถูกยกเลิก
+| ผู้กระทำ | ยกเลิกได้เมื่อสถานะเป็น | วิธีบันทึก |
+| :--- | :--- | :--- |
+| Patient | `BOOKED` เท่านั้น | เปลี่ยน `status` เป็น `CANCELLED` และอัปเดต `updatedAt` |
+| Staff | `BOOKED`, `CHECKED_IN`, `WAITING_DOCTOR` | เปลี่ยน `status` เป็น `CANCELLED` และอัปเดต `updatedAt` |
+
+ตั้งแต่ `IN_CONSULTATION` เป็นต้นไป ผู้ป่วยและเจ้าหน้าที่ห้ามยกเลิก คิว `COMPLETED` และ `CANCELLED` เปลี่ยนสถานะต่อไม่ได้ การยกเลิกต้องเก็บ record ไว้เพื่อรักษาประวัติ และทำให้ slot กลับมาจองได้
+
+ข้อมูลขั้นต่ำของคิว: `id`, `ticketNumber`, `patientName`, `department`, `appointmentDate`, `timeSlot`, `status`, `createdAt`, `updatedAt` MVP ใช้แผนกเดียวและ slot ตัวอย่างคงที่; ห้ามมีคิวที่ยังไม่ถูกยกเลิกจอง `appointmentDate` และ `timeSlot` ซ้ำกัน
 
 รายละเอียด state machine 8 สถานะ, triage, priority และการจัดการห้องในส่วนถัดไปเป็นแนวทางต่อยอด ไม่ใช่เงื่อนไขผ่าน MVP
 
@@ -117,7 +137,7 @@
 
 | Field | Type | Contract |
 | :--- | :--- | :--- |
-| `id` | `string` | รหัสรายการที่ API ใช้ค้นหา เช่น `demo-001` |
+| `id` | `string` | รหัสภายในที่ API ใช้ค้นหา เช่น `1`; เรียกผ่าน `/queues/:id` |
 | `ticketNumber` | `string` | เลขคิวที่แสดงแก่ผู้ใช้ รูปแบบ `^[A-Z]{3}-\d{3}$` เช่น `MED-001` |
 | `patientName` | `string` | ชื่อผู้ป่วย |
 | `department` | `string` | ชื่อแผนก; MVP ใช้แผนกเดียว |
@@ -135,8 +155,9 @@
 | `GET` | `/queues/:id` | อ่านคิวหนึ่งรายการด้วย `id` |
 | `POST` | `/queues` | สร้างคิว โดยส่งข้อมูลตาม `QueueTicket` |
 | `PATCH` | `/queues/:id` | แก้เฉพาะฟิลด์ที่เปลี่ยน เช่น `status` และ `updatedAt` |
+| `DELETE` | `/queues/:id` | ลบ record สำหรับจัดการข้อมูลทดสอบเท่านั้น |
 
-`ticketNumber` เป็นรหัสแสดงผล ไม่ใช่ `id` ที่ใช้กับ `/queues/:id`. การตรวจ slot ซ้ำและการสร้างเลขคิวจะถูกทำใน PB-05/PB-06 ตาม backlog
+`ticketNumber` เป็นเลขคิวที่แสดงแก่ผู้ป่วย ไม่ใช่ `id` ภายในที่ใช้กับ `/queues/:id`. ในการใช้งานคลินิกห้ามใช้ `DELETE` เพื่อยกเลิกคิว ให้ใช้ `PATCH` เปลี่ยนเป็น `CANCELLED` ตามกติกาข้างต้นเพื่อเก็บประวัติ การตรวจ slot ซ้ำและการสร้าง ticket number จะทำใน PB-05/PB-06 ตาม backlog
 
 ## 7. Data Models (TypeScript Interfaces)
 
