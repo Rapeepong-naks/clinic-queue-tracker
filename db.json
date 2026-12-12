@@ -110,5 +110,6 @@
       "createdAt": "2026-12-11T09:40:00.000Z",
       "updatedAt": "2026-12-11T09:40:00.000Z"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

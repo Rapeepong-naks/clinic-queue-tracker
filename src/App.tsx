@@ -1,8 +1,13 @@
-import { RouterProvider } from 'react-router'
-import { router } from './app/router'
+import { RouterProvider } from "react-router";
+import { router } from "./app/router";
+import { RoleProvider } from "./context/RoleContext";
 
 function App() {
-  return <RouterProvider router={router} />
+  return (
+    <RoleProvider>
+      <RouterProvider router={router} />
+    </RoleProvider>
+  );
 }
 
-export default App
+export default App;

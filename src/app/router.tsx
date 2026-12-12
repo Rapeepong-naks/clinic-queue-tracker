@@ -5,16 +5,34 @@ import { HomePage } from '../pages/HomePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { StaffBoardPage } from '../pages/StaffBoardPage'
 import { TicketPage } from '../pages/TicketPage'
+import { RequireRole } from '../components/layout/RequireRole'
+import { bookingLoader } from '../loaders/bookingLoader'
+import { bookingAction } from '../actions/bookingAction'
+import { ticketLoader } from '../loaders/ticketLoader'
+import { ticketCancelAction } from '../actions/ticketCancelAction'
 
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'book', element: <BookingPage /> },
-      { path: 'queue/:ticketId', element: <TicketPage /> },
-      { path: 'clinic/board', element: <StaffBoardPage /> },
+      {
+        path: 'book',
+        element: <BookingPage />,
+        loader: bookingLoader,
+        action: bookingAction,
+      },
+      {
+        path: 'queue/:ticketId',
+        element: <TicketPage />,
+        loader: ticketLoader,
+        action: ticketCancelAction,
+      },
       { path: '*', element: <NotFoundPage /> },
+      {
+        element: <RequireRole allowedRole="STAFF" />,
+        children: [{ path: 'clinic/board', element: <StaffBoardPage /> }],
+      },
     ],
   },
 ])

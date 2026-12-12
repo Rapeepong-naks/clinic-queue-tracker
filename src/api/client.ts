@@ -1,4 +1,14 @@
-const API_BASE_URL = 'http://localhost:3001'
+const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
+
+export class ApiError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
 
 export async function request<T>(
   path: string,
@@ -8,12 +18,14 @@ export async function request<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      ...options.headers,
     },
   })
 
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
       `API request failed: ${response.status} ${response.statusText}`,
+      response.status,
     )
   }
 

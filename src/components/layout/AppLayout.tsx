@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
+import { useRole } from '../../context/useRole'
+import { RoleSwitcher } from './RoleSwitcher'
 
 const linkClassName = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-medium ${
@@ -6,6 +8,8 @@ const linkClassName = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function AppLayout() {
+  const { role } = useRole()
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -16,14 +20,23 @@ export function AppLayout() {
           <NavLink className="mr-auto text-lg font-bold text-blue-700" to="/">
             MedQueue
           </NavLink>
-          <NavLink className={linkClassName} to="/book">
-            จองคิว
-          </NavLink>
-          <NavLink className={linkClassName} to="/clinic/board">
-            เจ้าหน้าที่
-          </NavLink>
+
+          {role === 'PATIENT' && (
+            <NavLink className={linkClassName} to="/book">
+              จองคิว
+            </NavLink>
+          )}
+
+          {role === 'STAFF' && (
+            <NavLink className={linkClassName} to="/clinic/board">
+              เจ้าหน้าที่
+            </NavLink>
+          )}
+
+          <RoleSwitcher />
         </nav>
       </header>
+
       <main className="mx-auto max-w-5xl px-6 py-10">
         <Outlet />
       </main>
