@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router'
-import { useRole, type UserRole } from '../../context/useRole'
+import { useRole } from '../../context/useRole'
+import type { UserRole } from '../../reducers/roleReducer'
 
 type RequireRoleProps = {
   allowedRole: UserRole

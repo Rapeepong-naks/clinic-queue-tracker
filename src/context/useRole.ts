@@ -1,9 +1,9 @@
 import { createContext, useContext } from 'react'
-
-export type UserRole = 'PATIENT' | 'STAFF'
+import type { UserRole } from '../reducers/roleReducer'
 
 export type RoleContextValue = {
   role: UserRole
+  setRole: (role: UserRole) => void
   toggleRole: () => void
 }
 

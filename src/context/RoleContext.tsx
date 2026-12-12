@@ -1,25 +1,24 @@
 import { useReducer, type PropsWithChildren } from 'react'
-import { RoleContext, type UserRole } from './useRole'
-
-type RoleAction = { type: 'TOGGLE_ROLE' }
-
-function roleReducer(state: UserRole, action: RoleAction): UserRole {
-  if (action.type === 'TOGGLE_ROLE') {
-    return state === 'PATIENT' ? 'STAFF' : 'PATIENT'
-  }
-
-  return state
-}
+import {
+  INITIAL_ROLE,
+  roleReducer,
+  type UserRole,
+} from '../reducers/roleReducer'
+import { RoleContext } from './useRole'
 
 export function RoleProvider({ children }: PropsWithChildren) {
-  const [role, dispatch] = useReducer(roleReducer, 'PATIENT')
+  const [role, dispatch] = useReducer(roleReducer, INITIAL_ROLE)
+
+  function setRole(nextRole: UserRole) {
+    dispatch({ type: 'SET_ROLE', payload: nextRole })
+  }
 
   function toggleRole() {
     dispatch({ type: 'TOGGLE_ROLE' })
   }
 
   return (
-    <RoleContext.Provider value={{ role, toggleRole }}>
+    <RoleContext.Provider value={{ role, setRole, toggleRole }}>
       {children}
     </RoleContext.Provider>
   )

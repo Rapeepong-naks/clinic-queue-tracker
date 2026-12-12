@@ -1,7 +1,7 @@
 import { useRole } from '../../context/useRole'
 
 export function RoleSwitcher() {
-  const { role, toggleRole } = useRole()
+  const { role, setRole } = useRole()
 
   return (
     <div
@@ -12,9 +12,7 @@ export function RoleSwitcher() {
       <button
         type="button"
         aria-pressed={role === 'PATIENT'}
-        onClick={() => {
-          if (role !== 'PATIENT') toggleRole()
-        }}
+        onClick={() => setRole('PATIENT')}
         className={`rounded px-2.5 py-1 transition ${
           role === 'PATIENT'
             ? 'bg-white text-blue-700 shadow-sm'
@@ -27,9 +25,7 @@ export function RoleSwitcher() {
       <button
         type="button"
         aria-pressed={role === 'STAFF'}
-        onClick={() => {
-          if (role !== 'STAFF') toggleRole()
-        }}
+        onClick={() => setRole('STAFF')}
         className={`rounded px-2.5 py-1 transition ${
           role === 'STAFF'
             ? 'bg-white text-blue-700 shadow-sm'
