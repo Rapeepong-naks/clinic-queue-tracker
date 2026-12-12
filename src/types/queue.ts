@@ -18,3 +18,5 @@ export interface QueueTicket {
   createdAt: string
   updatedAt: string
 }
+
+export type QueueTicketChanges = Partial<Omit<QueueTicket, "id">>;
