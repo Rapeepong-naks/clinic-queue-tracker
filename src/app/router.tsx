@@ -6,13 +6,18 @@ import { NotFoundPage } from "../pages/NotFoundPage";
 import { StaffBoardPage } from "../pages/StaffBoardPage";
 import { TicketPage } from "../pages/TicketPage";
 import { RequireRole } from "../components/layout/RequireRole";
+import { bookingLoader } from "../loader/bookingLoader";
 
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "book", element: <BookingPage /> },
+      {
+        path: "book",
+        element: <BookingPage />,
+        loader: bookingLoader,
+      },
       { path: "queue/:ticketId", element: <TicketPage /> },
       { path: "*", element: <NotFoundPage /> },
       {
