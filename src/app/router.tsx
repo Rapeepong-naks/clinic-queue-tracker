@@ -9,6 +9,7 @@ import { RequireRole } from '../components/layout/RequireRole'
 import { bookingLoader } from '../loaders/bookingLoader'
 import { bookingAction } from '../actions/bookingAction'
 import { ticketLoader } from '../loaders/ticketLoader'
+import { ticketCancelAction } from '../actions/ticketCancelAction'
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
         path: 'queue/:ticketId',
         element: <TicketPage />,
         loader: ticketLoader,
+        action: ticketCancelAction,
       },
       { path: '*', element: <NotFoundPage /> },
       {

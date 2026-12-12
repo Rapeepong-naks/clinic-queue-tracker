@@ -1,15 +1,27 @@
-import { Link, useLoaderData, useNavigation, useRevalidator } from 'react-router'
+import {
+  Form,
+  Link,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+  useRevalidator,
+} from 'react-router'
 import { getTicketStatusMeta } from '../features/ticket/ticketStatus'
+import { canCancelTicket } from '../features/ticket/ticketCancellation'
 import type { TicketLoaderResult } from '../loaders/ticketLoader'
+import type { TicketCancelActionData } from '../actions/ticketCancelAction'
 
 export function TicketPage() {
   const { ticket, notFound, errorMessage } =
     useLoaderData() as TicketLoaderResult
+  const actionData = useActionData() as TicketCancelActionData | undefined
   const navigation = useNavigation()
   const revalidator = useRevalidator()
 
   const isLoading =
     navigation.state === 'loading' || revalidator.state === 'loading'
+  const isCancelling = navigation.state === 'submitting'
+  const allowCancel = ticket ? canCancelTicket(ticket.status) : false
 
   return (
     <section className="space-y-6">
@@ -24,7 +36,7 @@ export function TicketPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            disabled={isLoading}
+            disabled={isLoading || isCancelling}
             onClick={() => revalidator.revalidate()}
             className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
@@ -43,6 +55,18 @@ export function TicketPage() {
       {isLoading && (
         <p className="rounded-md bg-slate-100 px-4 py-2 text-sm text-slate-700">
           กำลังโหลดข้อมูลล่าสุด...
+        </p>
+      )}
+
+      {actionData?.error && (
+        <p className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          {actionData.error}
+        </p>
+      )}
+
+      {actionData?.ok && (
+        <p className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+          ยกเลิกการจองเรียบร้อยแล้ว ช่วงเวลานี้ถูกคืนสถานะว่างให้จองใหม่ได้
         </p>
       )}
 
@@ -132,6 +156,20 @@ export function TicketPage() {
               </dd>
             </div>
           </dl>
+
+          {allowCancel && (
+            <div className="mt-6 border-t border-slate-100 pt-4">
+              <Form method="post">
+                <button
+                  type="submit"
+                  disabled={isCancelling}
+                  className="rounded-md border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isCancelling ? 'กำลังยกเลิกการจอง...' : 'ยกเลิกการจอง'}
+                </button>
+              </Form>
+            </div>
+          )}
         </div>
       )}
     </section>

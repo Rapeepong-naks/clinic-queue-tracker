@@ -14,6 +14,10 @@ const TICKET_STATUS_META: Record<QueueStatus, TicketStatusMeta> = {
     label: 'เช็กอินแล้ว',
     badgeClassName: 'bg-amber-50 text-amber-800 border-amber-200',
   },
+  WAITING_DOCTOR: {
+    label: 'รอพบแพทย์',
+    badgeClassName: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+  },
   IN_CONSULTATION: {
     label: 'กำลังพบแพทย์',
     badgeClassName: 'bg-purple-50 text-purple-700 border-purple-200',

@@ -40,7 +40,6 @@ export function generateNextTicketNumber(
   appointmentDate: string,
   prefix = 'MED',
 ): string {
-  // นับรวมทุกคิวของวันและแผนกนั้น (รวมที่ CANCELLED) เพื่อไม่ให้เลขคิวซ้ำ
   const matchingQueues = queues.filter(
     (queue) =>
       queue.department === department &&
