@@ -6,13 +6,13 @@ import {
   useNavigation,
   useRevalidator,
 } from 'react-router'
-import type { QueueTicket } from '../types/queue'
+import type { BookingLoaderResult } from '../loaders/bookingLoader'
 import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
 import { getSlotOptions } from '../features/booking/slotAvailability'
 import type { BookingActionData } from '../actions/bookingAction'
 
 export function BookingPage() {
-  const { queues } = useLoaderData() as { queues: QueueTicket[] }
+  const { queues, errorMessage } = useLoaderData() as BookingLoaderResult
   const actionData = useActionData() as BookingActionData | undefined
   const navigation = useNavigation()
   const revalidator = useRevalidator()
@@ -50,6 +50,18 @@ export function BookingPage() {
         </p>
       )}
 
+      {errorMessage ? (
+        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p>{errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => revalidator.revalidate()}
+            className="mt-2 rounded bg-red-700 px-3 py-1 text-white"
+          >
+            ลองใหม่อีกครั้ง
+          </button>
+        </div>
+      ) : (
       <Form method="post" className="space-y-6">
         <input type="hidden" name="department" value={department} />
         <input type="hidden" name="timeSlot" value={selectedSlot} />
@@ -162,6 +174,7 @@ export function BookingPage() {
           {isSubmitting ? 'กำลังบันทึกการจอง...' : 'ยืนยันการจองคิว'}
         </button>
       </Form>
+      )}
     </section>
   )
 }

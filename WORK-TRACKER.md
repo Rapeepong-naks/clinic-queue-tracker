@@ -9,9 +9,9 @@
 | - [x] | PB-01 | ตั้งค่าแอปและคำสั่งเริ่มระบบ | |
 | - [x] | PB-02 | กำหนด schema และ API contract | |
 | - [x] | PB-03 | ทำ layout, navigation และ routes | |
-| - [ ] | PB-04 | Demo role ด้วย Context และ Reducer | |
+| - [x] | PB-04 | Demo role ด้วย Context และ Reducer | |
 | - [ ] | PB-05 | โหลดและแสดง slot ว่าง | |
-| - [ ] | PB-06 | สร้างการจองพร้อม validation | |
+| - [x] | PB-06 | สร้างการจองพร้อม validation | |
 | - [ ] | PB-07 | แสดง ticket และสถานะ | |
 | - [ ] | PB-08 | ยกเลิก booking | |
 | - [ ] | PB-09 | แสดงคิวบน staff board | |
