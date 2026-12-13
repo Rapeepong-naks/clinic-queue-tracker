@@ -5,23 +5,25 @@ import {
   useLoaderData,
   useNavigation,
   useRevalidator,
-} from 'react-router'
-import { getTicketStatusMeta } from '../features/ticket/ticketStatus'
-import { canCancelTicket } from '../features/ticket/ticketCancellation'
-import type { TicketLoaderResult } from '../loaders/ticketLoader'
-import type { TicketCancelActionData } from '../actions/ticketCancelAction'
+} from "react-router";
+import { getTicketStatusMeta } from "../features/ticket/ticketStatus";
+import { canCancelTicket } from "../features/ticket/ticketCancellation";
+import type { TicketLoaderResult } from "../loaders/ticketLoader";
+import type { TicketCancelActionData } from "../actions/ticketCancelAction";
+import { useState } from "react";
 
 export function TicketPage() {
   const { ticket, notFound, errorMessage } =
-    useLoaderData() as TicketLoaderResult
-  const actionData = useActionData() as TicketCancelActionData | undefined
-  const navigation = useNavigation()
-  const revalidator = useRevalidator()
+    useLoaderData() as TicketLoaderResult;
+  const actionData = useActionData() as TicketCancelActionData | undefined;
+  const navigation = useNavigation();
+  const revalidator = useRevalidator();
 
   const isLoading =
-    navigation.state === 'loading' || revalidator.state === 'loading'
-  const isCancelling = navigation.state === 'submitting'
-  const allowCancel = ticket ? canCancelTicket(ticket.status) : false
+    navigation.state === "loading" || revalidator.state === "loading";
+  const isCancelling = navigation.state === "submitting";
+  const allowCancel = ticket ? canCancelTicket(ticket.status) : false;
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
 
   return (
     <section className="space-y-6">
@@ -40,7 +42,7 @@ export function TicketPage() {
             onClick={() => revalidator.revalidate()}
             className="rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            {isLoading ? 'กำลังอัปเดต...' : 'รีเฟรชสถานะ'}
+            {isLoading ? "กำลังอัปเดต..." : "รีเฟรชสถานะ"}
           </button>
 
           <Link
@@ -159,19 +161,42 @@ export function TicketPage() {
 
           {allowCancel && (
             <div className="mt-6 border-t border-slate-100 pt-4">
-              <Form method="post">
+              {!isConfirmingCancel ? (
                 <button
-                  type="submit"
-                  disabled={isCancelling}
-                  className="rounded-md border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  type="button"
+                  onClick={() => setIsConfirmingCancel(true)}
+                  className="rounded-md border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
                 >
-                  {isCancelling ? 'กำลังยกเลิกการจอง...' : 'ยกเลิกการจอง'}
+                  ยกเลิกการจอง
                 </button>
-              </Form>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3 rounded-md border border-rose-200 bg-rose-50 p-3">
+                  <p className="text-sm font-medium text-rose-800">
+                    ยืนยันการยกเลิกคิว {ticket.ticketNumber} ใช่หรือไม่?
+                  </p>
+                  <Form method="post" className="flex items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={isCancelling}
+                      className="rounded-md bg-rose-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {isCancelling ? 'กำลังยกเลิก...' : 'ยืนยันยกเลิก'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isCancelling}
+                      onClick={() => setIsConfirmingCancel(false)}
+                      className="rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      ไม่ยกเลิก
+                    </button>
+                  </Form>
+                </div>
+              )}
             </div>
           )}
         </div>
       )}
     </section>
-  )
+  );
 }
