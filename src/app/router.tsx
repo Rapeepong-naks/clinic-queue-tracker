@@ -10,6 +10,7 @@ import { bookingLoader } from '../loaders/bookingLoader'
 import { bookingAction } from '../actions/bookingAction'
 import { ticketLoader } from '../loaders/ticketLoader'
 import { ticketCancelAction } from '../actions/ticketCancelAction'
+import { staffBoardLoader } from '../loaders/staffBoardLoader'
 
 export const router = createBrowserRouter([
   {
@@ -28,11 +29,17 @@ export const router = createBrowserRouter([
         loader: ticketLoader,
         action: ticketCancelAction,
       },
-      { path: '*', element: <NotFoundPage /> },
       {
         element: <RequireRole allowedRole="STAFF" />,
-        children: [{ path: 'clinic/board', element: <StaffBoardPage /> }],
+        children: [
+          {
+            path: 'clinic/board',
+            element: <StaffBoardPage />,
+            loader: staffBoardLoader,
+          },
+        ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])
