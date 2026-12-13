@@ -1,9 +1,16 @@
 import {
+  Form,
   Link,
+  useActionData,
   useLoaderData,
   useNavigation,
   useRevalidator,
 } from 'react-router'
+import type { StaffBoardActionData } from '../actions/staffBoardAction'
+import {
+  getAllowedNextStatuses,
+  getTransitionLabel,
+} from '../features/staff/queueTransitions'
 import { getTicketStatusMeta } from '../features/ticket/ticketStatus'
 import type { StaffBoardLoaderResult } from '../loaders/staffBoardLoader'
 
@@ -11,6 +18,8 @@ export function StaffBoardPage() {
   const { queues, errorMessage } = useLoaderData() as StaffBoardLoaderResult
   const navigation = useNavigation()
   const revalidator = useRevalidator()
+  const actionData = useActionData() as StaffBoardActionData | undefined
+  const isSubmitting = navigation.state === 'submitting'
 
   const isLoading =
     navigation.state === 'loading' || revalidator.state === 'loading'
@@ -61,6 +70,12 @@ export function StaffBoardPage() {
         </p>
       )}
 
+      {actionData?.error && (
+        <p className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          {actionData.error}
+        </p>
+      )}
+
       {errorMessage ? (
         <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           <p>{errorMessage}</p>
@@ -92,6 +107,7 @@ export function StaffBoardPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {section.items.map((queue) => {
                     const statusMeta = getTicketStatusMeta(queue.status)
+                    const nextStatuses = getAllowedNextStatuses(queue.status)
 
                     return (
                       <article
@@ -122,6 +138,30 @@ export function StaffBoardPage() {
                           แผนก{queue.department} • {queue.appointmentDate} เวลา{' '}
                           {queue.timeSlot}
                         </p>
+                        {nextStatuses.length > 0 && (
+                          <Form
+                            method="post"
+                            className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3"
+                          >
+                            <input type="hidden" name="ticketId" value={queue.id} />
+                            {nextStatuses.map((nextStatus) => (
+                              <button
+                                key={nextStatus}
+                                type="submit"
+                                name="nextStatus"
+                                value={nextStatus}
+                                disabled={isSubmitting}
+                                className={`rounded-md px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
+                                  nextStatus === 'CANCELLED'
+                                    ? 'border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                                }`}
+                              >
+                                {getTransitionLabel(nextStatus)}
+                              </button>
+                            ))}
+                          </Form>
+                        )}
                       </article>
                     )
                   })}
