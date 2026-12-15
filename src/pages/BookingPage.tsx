@@ -10,6 +10,8 @@ import type { BookingLoaderResult } from '../loaders/bookingLoader'
 import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
 import { getSlotOptions } from '../features/booking/slotAvailability'
 import type { BookingActionData } from '../actions/bookingAction'
+import { getTodayDateString } from '../features/booking/bookingForm'
+
 
 export function BookingPage() {
   const { queues, errorMessage } = useLoaderData() as BookingLoaderResult
@@ -18,11 +20,13 @@ export function BookingPage() {
   const revalidator = useRevalidator()
 
   const department = CLINIC_DEPARTMENTS[0]
+  const today = getTodayDateString()
   const [appointmentDate, setAppointmentDate] = useState(
-    actionData?.values?.appointmentDate ?? '2026-12-16',
+    actionData?.values?.appointmentDate ?? today,
   )
-  const [selectedSlot, setSelectedSlot] = useState('')
-
+  const [selectedSlot, setSelectedSlot] = useState(
+    actionData?.values?.timeSlot ?? '',
+  )
   const isLoading =
     navigation.state === 'loading' || revalidator.state === 'loading'
   const isSubmitting = navigation.state === 'submitting'
