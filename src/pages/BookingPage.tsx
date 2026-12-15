@@ -77,17 +77,21 @@ export function BookingPage() {
           >
             ชื่อ-นามสกุลผู้ป่วย
           </label>
-          <input
+                    <input
             key={actionData?.values?.patientName ?? 'empty-name'}
             id="patientName"
             name="patientName"
             type="text"
             defaultValue={actionData?.values?.patientName ?? ''}
             placeholder="เช่น สมหญิง มีสุข"
+            aria-invalid={Boolean(actionData?.fieldErrors?.patientName)}
+            aria-describedby={
+              actionData?.fieldErrors?.patientName ? 'patientName-error' : undefined
+            }
             className="mt-1 block w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           {actionData?.fieldErrors?.patientName && (
-            <p className="mt-1 text-sm text-red-600">
+            <p id="patientName-error" className="mt-1 text-sm text-red-600">
               {actionData.fieldErrors.patientName}
             </p>
           )}
