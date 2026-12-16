@@ -8,9 +8,9 @@
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
       "timeSlot": "09:00",
-      "status": "BOOKED",
+      "status": "COMPLETED",
       "createdAt": "2026-12-11T09:00:00.000Z",
-      "updatedAt": "2026-12-11T09:00:00.000Z"
+      "updatedAt": "2026-12-16T15:25:19.003Z"
     },
     {
       "id": "2",
@@ -116,25 +116,130 @@
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-16",
       "timeSlot": "10:00",
-      "status": "CHECKED_IN",
+      "status": "COMPLETED",
       "createdAt": "2026-12-11T09:40:00.000Z",
-      "updatedAt": "2026-12-11T09:40:00.000Z"
+      "updatedAt": "2026-12-16T13:26:08.701Z"
+    },
+    {
+      "id": "hJHlFBJ9jGY",
+      "ticketNumber": "MED-001",
+      "patientId": "p-011",
+      "patientName": "Jeff Micer",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-31",
+      "timeSlot": "10:00",
+      "status": "CANCELLED",
+      "createdAt": "2026-12-16T15:24:03.548Z",
+      "updatedAt": "2026-12-16T15:25:21.295Z"
+    },
+    {
+      "id": "hPlSVODsdhs",
+      "ticketNumber": "MED-001",
+      "patientId": "p-012",
+      "patientName": "Chanin Jame",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-17",
+      "timeSlot": "11:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-16T15:25:02.027Z",
+      "updatedAt": "2026-12-16T15:25:02.027Z"
+    },
+    {
+      "id": "EtLfboxmPIU",
+      "ticketNumber": "MED-002",
+      "patientId": "p-012",
+      "patientName": "Chanin Jame",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-17",
+      "timeSlot": "14:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-16T17:09:00.847Z",
+      "updatedAt": "2026-12-16T17:09:00.847Z"
+    },
+    {
+      "id": "NoRThYBGkDo",
+      "ticketNumber": "MED-003",
+      "patientId": "xweLjArve1g",
+      "patientName": "Leborn Jame",
+      "department": "ทั่วไป",
+      "appointmentDate": "2026-12-17",
+      "timeSlot": "10:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-16T17:42:59.261Z",
+      "updatedAt": "2026-12-16T17:42:59.261Z"
     }
   ],
   "patients": [
-    { "id": "p-001", "patientName": "สมชาย ใจดี", "phone": "0800000001" },
-    { "id": "p-002", "patientName": "สุดา รักสุขภาพ", "phone": "0800000002" },
-    { "id": "p-003", "patientName": "อรุณ สุขใจ", "phone": "0800000003" },
-    { "id": "p-004", "patientName": "กมลวรรณ แสงทอง", "phone": "0800000004" },
-    { "id": "p-005", "patientName": "ธนกฤต พูนผล", "phone": "0800000005" },
-    { "id": "p-006", "patientName": "พิมพ์ชนก วัฒนะ", "phone": "0800000006" },
-    { "id": "p-007", "patientName": "วรพล มีสุข", "phone": "0800000007" },
-    { "id": "p-008", "patientName": "ณัฐกานต์ ใจเย็น", "phone": "0800000008" },
-    { "id": "p-009", "patientName": "ปกรณ์ ศรีสุข", "phone": "0800000009" },
-    { "id": "p-010", "patientName": "รัตนา พรหมดี", "phone": "0800000010" },
-    { "id": "p-011", "patientName": "Jeff Micer", "phone": "0800000011" },
-    { "id": "p-012", "patientName": "Chanin Jame", "phone": "0800000012" },
-    { "id": "p-013", "patientName": "ผู้ป่วยทดลอง", "phone": "0800000013" }
+    {
+      "id": "p-001",
+      "patientName": "สมชาย ใจดี",
+      "phone": "0800000001"
+    },
+    {
+      "id": "p-002",
+      "patientName": "สุดา รักสุขภาพ",
+      "phone": "0800000002"
+    },
+    {
+      "id": "p-003",
+      "patientName": "อรุณ สุขใจ",
+      "phone": "0800000003"
+    },
+    {
+      "id": "p-004",
+      "patientName": "กมลวรรณ แสงทอง",
+      "phone": "0800000004"
+    },
+    {
+      "id": "p-005",
+      "patientName": "ธนกฤต พูนผล",
+      "phone": "0800000005"
+    },
+    {
+      "id": "p-006",
+      "patientName": "พิมพ์ชนก วัฒนะ",
+      "phone": "0800000006"
+    },
+    {
+      "id": "p-007",
+      "patientName": "วรพล มีสุข",
+      "phone": "0800000007"
+    },
+    {
+      "id": "p-008",
+      "patientName": "ณัฐกานต์ ใจเย็น",
+      "phone": "0800000008"
+    },
+    {
+      "id": "p-009",
+      "patientName": "ปกรณ์ ศรีสุข",
+      "phone": "0800000009"
+    },
+    {
+      "id": "p-010",
+      "patientName": "รัตนา พรหมดี",
+      "phone": "0800000010"
+    },
+    {
+      "id": "p-011",
+      "patientName": "Jeff Micer",
+      "phone": "0800000011"
+    },
+    {
+      "id": "p-012",
+      "patientName": "Chanin Jame",
+      "phone": "0800000012"
+    },
+    {
+      "id": "p-013",
+      "patientName": "ผู้ป่วยทดลอง",
+      "phone": "0800000013"
+    },
+    {
+      "id": "xweLjArve1g",
+      "patientName": "Leborn Jame",
+      "phone": "0817896342"
+    }
   ],
   "$schema": "./node_modules/json-server/schema.json"
 }
