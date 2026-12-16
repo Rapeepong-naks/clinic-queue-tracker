@@ -1,4 +1,4 @@
-import type { QueueStatus, QueueTicketChanges } from '../../types/queue'
+import type { QueueStatus } from '../../types/queue'
 
 const ALLOWED_TRANSITIONS: Record<QueueStatus, readonly QueueStatus[]> = {
   BOOKED: ['CHECKED_IN', 'CANCELLED'],
@@ -32,14 +32,4 @@ export function canTransitionStatus(
 
 export function getTransitionLabel(nextStatus: QueueStatus): string {
   return TRANSITION_LABELS[nextStatus] ?? nextStatus
-}
-
-export function buildStatusUpdateChanges(
-  nextStatus: QueueStatus,
-  updatedAt = new Date().toISOString(),
-): QueueTicketChanges {
-  return {
-    status: nextStatus,
-    updatedAt,
-  }
 }

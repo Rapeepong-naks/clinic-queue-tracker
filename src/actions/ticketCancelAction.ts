@@ -1,10 +1,7 @@
 import type { ActionFunctionArgs } from 'react-router'
 import { getQueueById, updateQueue } from '../api/queues'
 import { ApiError } from '../api/client'
-import {
-  buildCancelledQueueChanges,
-  canCancelTicket,
-} from '../features/ticket/ticketCancellation'
+import { canCancelTicket } from '../features/ticket/ticketCancellation'
 
 export type TicketCancelActionData = {
   ok?: boolean
@@ -33,7 +30,7 @@ export async function ticketCancelAction({
 
     await updateQueue(
       ticketId,
-      buildCancelledQueueChanges(new Date().toISOString()),
+      { status: 'CANCELLED', updatedAt: new Date().toISOString() },
       request.signal,
     )
 

@@ -1,10 +1,7 @@
 import type { ActionFunctionArgs } from 'react-router'
 import { ApiError } from '../api/client'
 import { getQueueById, updateQueue } from '../api/queues'
-import {
-  buildStatusUpdateChanges,
-  canTransitionStatus,
-} from '../features/staff/queueTransitions'
+import { canTransitionStatus } from '../features/staff/queueTransitions'
 import type { QueueStatus } from '../types/queue'
 
 export type StaffBoardActionData = {
@@ -47,7 +44,7 @@ export async function staffBoardAction({
 
     await updateQueue(
       ticketId,
-      buildStatusUpdateChanges(rawNextStatus),
+      { status: rawNextStatus, updatedAt: new Date().toISOString() },
       request.signal,
     )
 

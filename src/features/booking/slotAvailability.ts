@@ -6,25 +6,28 @@ export type SlotOption = {
   isBooked: boolean
 }
 
+export function isSlotBooked(
+  queues: QueueTicket[],
+  appointmentDate: string,
+  department: string,
+  timeSlot: string,
+): boolean {
+  return queues.some(
+    (queue) =>
+      queue.appointmentDate === appointmentDate &&
+      queue.department === department &&
+      queue.timeSlot === timeSlot &&
+      queue.status !== 'CANCELLED',
+  )
+}
+
 export function getSlotOptions(
   queues: QueueTicket[],
   appointmentDate: string,
   department: string,
 ): SlotOption[] {
-
-  const bookedSlots = new Set(
-    queues
-      .filter(
-        (queue) =>
-          queue.appointmentDate === appointmentDate &&
-          queue.department === department &&
-          queue.status !== 'CANCELLED',
-      )
-      .map((queue) => queue.timeSlot),
-  )
-
   return TIME_SLOTS.map((timeSlot) => ({
     timeSlot,
-    isBooked: bookedSlots.has(timeSlot),
+    isBooked: isSlotBooked(queues, appointmentDate, department, timeSlot),
   }))
 }

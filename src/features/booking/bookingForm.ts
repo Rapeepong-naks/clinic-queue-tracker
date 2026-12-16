@@ -29,7 +29,13 @@ export function validateBookingInput(input: BookingInput): BookingFieldErrors {
     errors.patientName = 'กรุณาระบุชื่อผู้ป่วยอย่างน้อย 2 ตัวอักษร'
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.appointmentDate)) {
+  const date = new Date(`${input.appointmentDate}T00:00:00`)
+  const isValidDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(input.appointmentDate) &&
+    !Number.isNaN(date.getTime()) &&
+    getTodayDateString(date) === input.appointmentDate
+
+  if (!isValidDate) {
     errors.appointmentDate = 'กรุณาเลือกวันที่นัดหมาย'
   } else if (input.appointmentDate < getTodayDateString()) {
     errors.appointmentDate = 'ไม่สามารถเลือกวันที่ย้อนหลังได้'

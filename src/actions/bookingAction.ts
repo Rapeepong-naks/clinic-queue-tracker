@@ -6,6 +6,7 @@ import {
   type BookingFieldErrors,
 } from '../features/booking/bookingForm'
 import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
+import { isSlotBooked } from '../features/booking/slotAvailability'
 import type { QueueTicket } from '../types/queue'
 
 export type BookingActionData = {
@@ -33,6 +34,14 @@ export async function bookingAction({
   const values = { patientName, department, appointmentDate, timeSlot }
   const fieldErrors = validateBookingInput(values)
 
+  const isValidDepartment = CLINIC_DEPARTMENTS.some(
+    (clinicDepartment) => clinicDepartment === department,
+  )
+
+  if (!isValidDepartment) {
+    return { formError: 'แผนกที่เลือกไม่ถูกต้อง', values }
+  }
+
   if (Object.keys(fieldErrors).length > 0) {
     return { fieldErrors, values }
   }
@@ -40,15 +49,7 @@ export async function bookingAction({
   try {
     const latestQueues = await getQueues(request.signal)
 
-    const isSlotAlreadyBooked = latestQueues.some(
-      (queue) =>
-        queue.department === department &&
-        queue.appointmentDate === appointmentDate &&
-        queue.timeSlot === timeSlot &&
-        queue.status !== 'CANCELLED',
-    )
-
-    if (isSlotAlreadyBooked) {
+    if (isSlotBooked(latestQueues, appointmentDate, department, timeSlot)) {
       return {
         fieldErrors: {
           timeSlot: 'ช่วงเวลานี้ถูกจองไปแล้ว กรุณาเลือกช่วงเวลาอื่น',
