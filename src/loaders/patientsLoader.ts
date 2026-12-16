@@ -1,6 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router'
 import { getPatientById, getPatients } from '../api/patients'
 import { getQueues } from '../api/queues'
+import { ApiError } from '../api/client'
 import type { Patient, QueueTicket } from '../types/queue'
 
 export type PatientsLoaderResult = {
@@ -45,7 +46,11 @@ export async function patientDetailLoader({ params, request }: LoaderFunctionArg
       queues: queues.filter((queue) => queue.patientId === patientId),
       errorMessage: null,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return { patient: null, queues: [], errorMessage: null }
+    }
+
     return { patient: null, queues: [], errorMessage: 'ไม่สามารถโหลดข้อมูลผู้ป่วยได้' }
   }
 }

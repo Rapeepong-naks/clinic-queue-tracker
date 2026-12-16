@@ -7,15 +7,15 @@ export function RoleSwitcher() {
     <div
       role="group"
       aria-label="สลับบทบาท"
-      className="inline-flex rounded-md border border-slate-300 bg-slate-100 p-0.5 text-xs font-medium"
+      className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1 text-xs font-semibold"
     >
       <button
         type="button"
         aria-pressed={role === 'PATIENT'}
         onClick={() => setRole('PATIENT')}
-        className={`rounded px-2.5 py-1 transition ${
+        className={`rounded-full px-3 py-1.5 transition-colors ${
           role === 'PATIENT'
-            ? 'bg-white text-blue-700 shadow-sm'
+            ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200'
             : 'text-slate-600 hover:text-slate-900'
         }`}
       >
@@ -26,9 +26,9 @@ export function RoleSwitcher() {
         type="button"
         aria-pressed={role === 'STAFF'}
         onClick={() => setRole('STAFF')}
-        className={`rounded px-2.5 py-1 transition ${
+        className={`rounded-full px-3 py-1.5 transition-colors ${
           role === 'STAFF'
-            ? 'bg-white text-blue-700 shadow-sm'
+            ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200'
             : 'text-slate-600 hover:text-slate-900'
         }`}
       >

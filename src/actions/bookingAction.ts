@@ -1,6 +1,6 @@
 import { redirect, type ActionFunctionArgs } from 'react-router'
 import { createQueue, getQueues } from '../api/queues'
-import { createPatient, getPatients } from '../api/patients'
+import { createPatient, deletePatient, getPatients } from '../api/patients'
 import {
   generateNextTicketNumber,
   validateBookingInput,
@@ -8,6 +8,7 @@ import {
 } from '../features/booking/bookingForm'
 import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
 import { isSlotBooked } from '../features/booking/slotAvailability'
+import { withPatientPhoneLock } from '../features/patients/patientValidation'
 import type { QueueTicket } from '../types/queue'
 
 export type BookingActionData = {
@@ -50,48 +51,84 @@ export async function bookingAction({
   }
 
   try {
-    const latestQueues = await getQueues(request.signal)
+    const createBooking = async () => {
+      const latestQueues = await getQueues(request.signal)
 
-    if (isSlotBooked(latestQueues, appointmentDate, department, timeSlot)) {
-      return {
-        fieldErrors: {
-          timeSlot: 'ช่วงเวลานี้ถูกจองไปแล้ว กรุณาเลือกช่วงเวลาอื่น',
-        },
-        values,
+      if (isSlotBooked(latestQueues, appointmentDate, department, timeSlot)) {
+        return {
+          fieldErrors: {
+            timeSlot: 'ช่วงเวลานี้ถูกจองไปแล้ว กรุณาเลือกช่วงเวลาอื่น',
+          },
+          values,
+        }
       }
+
+      return withPatientPhoneLock(phone, async () => {
+        const patients = await getPatients(request.signal)
+        const existingPatients = patients.filter((patient) => patient.phone === phone)
+        if (existingPatients.length > 1) {
+          return {
+            formError: 'พบผู้ป่วยหลายรายใช้เบอร์นี้ กรุณาให้เจ้าหน้าที่ตรวจสอบข้อมูลก่อนจอง',
+            values,
+          }
+        }
+
+        const existingPatient = existingPatients[0]
+        if (existingPatient && existingPatient.patientName !== patientName.trim()) {
+          return { formError: 'เบอร์โทรศัพท์นี้ผูกกับชื่อผู้ป่วยอื่นอยู่แล้ว', values }
+        }
+
+        let newlyCreatedPatient: Awaited<ReturnType<typeof createPatient>> | undefined
+        const patient = existingPatient ?? (newlyCreatedPatient = await createPatient({
+          id: crypto.randomUUID(),
+          patientName: patientName.trim(),
+          phone,
+        }, request.signal))
+
+        const now = new Date().toISOString()
+        const newTicket: QueueTicket = {
+          id: crypto.randomUUID(),
+          ticketNumber: generateNextTicketNumber(
+            latestQueues,
+            department,
+            appointmentDate,
+          ),
+          patientId: patient.id,
+          patientName: patient.patientName,
+          department,
+          appointmentDate,
+          timeSlot,
+          status: 'BOOKED',
+          createdAt: now,
+          updatedAt: now,
+        }
+
+        try {
+          const created = await createQueue(newTicket, request.signal)
+          return redirect(`/queue/${created.id}`)
+        } catch (error) {
+          if (newlyCreatedPatient) {
+            try {
+              await deletePatient(newlyCreatedPatient.id)
+            } catch {
+              return {
+                formError: 'จองคิวไม่สำเร็จ และลบข้อมูลผู้ป่วยที่สร้างค้างไว้ไม่สำเร็จ กรุณาติดต่อเจ้าหน้าที่',
+                values,
+              }
+            }
+          }
+
+          throw error
+        }
+      })
     }
 
-    const patients = await getPatients(request.signal)
-    const existingPatient = patients.find((patient) => patient.phone === phone)
-    if (existingPatient && existingPatient.patientName !== patientName.trim()) {
-      return { formError: 'เบอร์โทรศัพท์นี้ผูกกับชื่อผู้ป่วยอื่นอยู่แล้ว', values }
-    }
-    const patient = existingPatient ?? await createPatient({
-      id: crypto.randomUUID(),
-      patientName: patientName.trim(),
-      phone,
-    }, request.signal)
-
-    const now = new Date().toISOString()
-    const newTicket: QueueTicket = {
-      id: crypto.randomUUID(),
-      ticketNumber: generateNextTicketNumber(
-        latestQueues,
-        department,
-        appointmentDate,
-      ),
-      patientId: patient.id,
-      patientName: patient.patientName,
-      department,
-      appointmentDate,
-      timeSlot,
-      status: 'BOOKED',
-      createdAt: now,
-      updatedAt: now,
-    }
-
-    const created = await createQueue(newTicket, request.signal)
-    return redirect(`/queue/${created.id}`)
+    return navigator.locks
+      ? await navigator.locks.request(
+          `medqueue-booking:${department}:${appointmentDate}`,
+          createBooking,
+        )
+      : await createBooking()
   } catch {
     return {
       formError: 'ไม่สามารถบันทึกการจองได้ กรุณาลองใหม่อีกครั้ง',

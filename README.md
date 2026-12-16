@@ -43,6 +43,8 @@ npm run dev:all
 
 ตั้งแต่ `IN_CONSULTATION` เป็นต้นไป ผู้ป่วยและเจ้าหน้าที่ห้ามยกเลิก คิว `COMPLETED` และ `CANCELLED` เปลี่ยนสถานะต่อไม่ได้ การยกเลิกต้องเก็บ record ไว้เพื่อรักษาประวัติ และทำให้ slot กลับมาจองได้
 
+การลบโปรไฟล์ผู้ป่วยทำได้เมื่อผู้ป่วยไม่มีคิวที่กำลังดำเนินการ (`BOOKED`, `CHECKED_IN`, `WAITING_DOCTOR`, `IN_CONSULTATION`) หากเหลือเฉพาะคิว `COMPLETED` หรือ `CANCELLED` ให้ลบคิว terminal เหล่านั้นพร้อมโปรไฟล์ผู้ป่วยได้ ถือเป็นการลบข้อมูลผู้ป่วยโดยเจ้าหน้าที่โดยชัดแจ้ง; การยกเลิกคิวตาม flow ปกติยังต้องเก็บ record ไว้เป็นประวัติ
+
 ข้อมูลขั้นต่ำของคิว: `id`, `ticketNumber`, `patientName`, `department`, `appointmentDate`, `timeSlot`, `status`, `createdAt`, `updatedAt` MVP ใช้แผนกเดียวและ slot ตัวอย่างคงที่; ห้ามมีคิวที่ยังไม่ถูกยกเลิกจอง `appointmentDate` และ `timeSlot` ซ้ำกัน
 
 รายละเอียด state machine 8 สถานะ, triage, priority และการจัดการห้องในส่วนถัดไปเป็นแนวทางต่อยอด ไม่ใช่เงื่อนไขผ่าน MVP

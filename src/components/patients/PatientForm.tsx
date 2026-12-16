@@ -24,6 +24,7 @@ export function PatientForm({ patient, actionData, isSubmitting }: PatientFormPr
           <input
             id="patientName"
             name="patientName"
+            maxLength={100}
             value={patientName}
             onChange={(event) => setPatientName(event.target.value)}
             aria-invalid={Boolean(actionData?.errors?.patientName)}

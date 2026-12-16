@@ -15,6 +15,7 @@ import type { StaffBoardLoaderResult } from '../loaders/staffBoardLoader'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
 import { QueueCard } from '../components/ui/QueueCard'
+import { isActiveQueueStatus } from '../features/queue/queueStatus'
 
 export function StaffBoardPage() {
   const { queues, errorMessage } = useLoaderData() as StaffBoardLoaderResult
@@ -30,9 +31,7 @@ export function StaffBoardPage() {
     {
       title: 'คิวที่กำลังดำเนินการ',
       emptyText: 'ยังไม่มีคิวที่กำลังดำเนินการ',
-      items: queues.filter(
-        (q) => q.status !== 'COMPLETED' && q.status !== 'CANCELLED',
-      ),
+      items: queues.filter((queue) => isActiveQueueStatus(queue.status)),
     },
     {
       title: 'เสร็จสิ้นแล้ว',
@@ -47,11 +46,12 @@ export function StaffBoardPage() {
   ]
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold">กระดานจัดการคิว</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">มุมมองเจ้าหน้าที่</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">กระดานจัดการคิว</h1>
+          <p className="mt-2 text-sm text-slate-500">
             รายการคิวทั้งหมดแยกตามสถานะการให้บริการ
           </p>
         </div>
@@ -66,25 +66,39 @@ export function StaffBoardPage() {
         </Button>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        {sections.map((section, index) => (
+          <div key={section.title} className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-4 shadow-sm shadow-slate-200/30">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">{section.title}</p>
+              <p className="mt-1 text-2xl font-extrabold text-slate-900">{section.items.length}</p>
+            </div>
+            <span className={`grid size-10 place-items-center rounded-xl text-lg ${index === 0 ? 'bg-blue-50 text-blue-700' : index === 1 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`} aria-hidden="true">
+              {index === 0 ? '◷' : index === 1 ? '✓' : '×'}
+            </span>
+          </div>
+        ))}
+      </div>
+
       {isLoading && (
-        <p className="rounded-md bg-slate-100 px-4 py-2 text-sm text-slate-700">
+          <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800" role="status">
           กำลังโหลดรายการคิว...
         </p>
       )}
 
       {actionData?.error && (
-        <p className="rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
           {actionData.error}
         </p>
       )}
 
       {errorMessage ? (
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700" role="alert">
           <p>{errorMessage}</p>
           <button
             type="button"
             onClick={() => revalidator.revalidate()}
-            className="mt-2 rounded bg-red-700 px-3 py-1 text-white"
+            className="mt-3 rounded-lg bg-rose-700 px-3.5 py-2 font-semibold text-white"
           >
             ลองใหม่อีกครั้ง
           </button>
@@ -92,12 +106,14 @@ export function StaffBoardPage() {
       ) : queues.length === 0 ? (
         <EmptyState title="ยังไม่มีรายการคิวในระบบ" />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-7">
           {sections.map((section) => (
-            <div key={section.title} className="space-y-3">
-              <h2 className="text-lg font-semibold text-slate-900">
-                {section.title} ({section.items.length})
-              </h2>
+            <div key={section.title} className="space-y-3.5">
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-blue-600" aria-hidden="true" />
+                <h2 className="text-base font-bold text-slate-900">{section.title}</h2>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{section.items.length}</span>
+              </div>
 
               {section.items.length === 0 ? (
                 <EmptyState title={section.emptyText} />

@@ -164,9 +164,21 @@
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-17",
       "timeSlot": "10:00",
-      "status": "BOOKED",
+      "status": "COMPLETED",
       "createdAt": "2026-12-16T17:42:59.261Z",
-      "updatedAt": "2026-12-16T17:42:59.261Z"
+      "updatedAt": "2026-12-16T17:59:50.565Z"
+    },
+    {
+      "id": "X4BgBBCyf_s",
+      "ticketNumber": "MED-001",
+      "patientId": "S3amYY3V2KQ",
+      "patientName": "Test",
+      "department": "ทั่วไป",
+      "appointmentDate": "2027-01-01",
+      "timeSlot": "15:00",
+      "status": "BOOKED",
+      "createdAt": "2026-12-16T17:58:38.695Z",
+      "updatedAt": "2026-12-16T17:58:38.695Z"
     }
   ],
   "patients": [
@@ -239,6 +251,11 @@
       "id": "xweLjArve1g",
       "patientName": "Leborn Jame",
       "phone": "0817896342"
+    },
+    {
+      "id": "S3amYY3V2KQ",
+      "patientName": "Test",
+      "phone": "0800000031"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

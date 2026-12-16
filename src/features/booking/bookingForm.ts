@@ -1,4 +1,5 @@
 import type { QueueTicket } from '../../types/queue'
+import { validatePatientDetails, type PatientDetailsErrors } from '../patients/patientValidation'
 import { TIME_SLOTS } from './slots'
 
 export type BookingInput = {
@@ -9,9 +10,7 @@ export type BookingInput = {
   timeSlot: string
 }
 
-export type BookingFieldErrors = {
-  patientName?: string
-  phone?: string
+export type BookingFieldErrors = PatientDetailsErrors & {
   appointmentDate?: string
   timeSlot?: string
 }
@@ -23,18 +22,18 @@ export function getTodayDateString(now = new Date()): string {
   return `${year}-${month}-${day}`
 }
 
-export function validateBookingInput(input: BookingInput): BookingFieldErrors {
-  const errors: BookingFieldErrors = {}
-  const trimmedName = input.patientName.trim()
+export function getMaxBookingDateString(now = new Date()): string {
+  const lastBookableDate = new Date(now)
+  lastBookableDate.setDate(lastBookableDate.getDate() + 30)
+  return getTodayDateString(lastBookableDate)
+}
 
-  if (trimmedName.length < 2) {
-    errors.patientName = 'กรุณาระบุชื่อผู้ป่วยอย่างน้อย 2 ตัวอักษร'
-  }
-
-  if (!/^0\d{8,9}$/.test(input.phone)) {
-    errors.phone = 'กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0'
-  }
-
+export function validateBookingInput(
+  input: BookingInput,
+  now = new Date(),
+): BookingFieldErrors {
+  const errors: BookingFieldErrors = validatePatientDetails(input)
+  const today = getTodayDateString(now)
   const date = new Date(`${input.appointmentDate}T00:00:00`)
   const isValidDate =
     /^\d{4}-\d{2}-\d{2}$/.test(input.appointmentDate) &&
@@ -43,8 +42,10 @@ export function validateBookingInput(input: BookingInput): BookingFieldErrors {
 
   if (!isValidDate) {
     errors.appointmentDate = 'กรุณาเลือกวันที่นัดหมาย'
-  } else if (input.appointmentDate < getTodayDateString()) {
+  } else if (input.appointmentDate < today) {
     errors.appointmentDate = 'ไม่สามารถเลือกวันที่ย้อนหลังได้'
+  } else if (input.appointmentDate > getMaxBookingDateString(now)) {
+    errors.appointmentDate = 'สามารถจองล่วงหน้าได้ไม่เกิน 30 วัน'
   }
 
   const isValidSlot = TIME_SLOTS.some((slot) => slot === input.timeSlot)

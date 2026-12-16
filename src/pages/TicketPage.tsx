@@ -6,8 +6,8 @@ import {
   useNavigation,
   useRevalidator,
 } from "react-router";
-import { getTicketStatusMeta } from "../features/ticket/ticketStatus";
 import { canCancelTicket } from "../features/ticket/ticketCancellation";
+import { StatusBadge } from "../components/ui/StatusBadge";
 import type { TicketLoaderResult } from "../loaders/ticketLoader";
 import type { TicketCancelActionData } from "../actions/ticketCancelAction";
 import { useState } from "react";
@@ -120,13 +120,7 @@ export function TicketPage() {
               </p>
             </div>
 
-            <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
-                getTicketStatusMeta(ticket.status).badgeClassName
-              }`}
-            >
-              {getTicketStatusMeta(ticket.status).label}
-            </span>
+            <StatusBadge status={ticket.status} />
           </div>
 
           <dl className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
