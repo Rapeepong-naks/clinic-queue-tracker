@@ -1,5 +1,5 @@
 import { RouterProvider } from "react-router";
-import { router } from "./app/router";
+import { router } from "./routes/router";
 import { RoleProvider } from "./context/RoleContext";
 
 function App() {

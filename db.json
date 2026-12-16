@@ -3,6 +3,7 @@
     {
       "id": "1",
       "ticketNumber": "MED-001",
+      "patientId": "p-001",
       "patientName": "สมชาย ใจดี",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -14,6 +15,7 @@
     {
       "id": "2",
       "ticketNumber": "MED-002",
+      "patientId": "p-002",
       "patientName": "สุดา รักสุขภาพ",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -25,6 +27,7 @@
     {
       "id": "3",
       "ticketNumber": "MED-003",
+      "patientId": "p-003",
       "patientName": "อรุณ สุขใจ",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -36,6 +39,7 @@
     {
       "id": "4",
       "ticketNumber": "MED-004",
+      "patientId": "p-004",
       "patientName": "กมลวรรณ แสงทอง",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -47,6 +51,7 @@
     {
       "id": "5",
       "ticketNumber": "MED-005",
+      "patientId": "p-005",
       "patientName": "ธนกฤต พูนผล",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -58,6 +63,7 @@
     {
       "id": "6",
       "ticketNumber": "MED-006",
+      "patientId": "p-006",
       "patientName": "พิมพ์ชนก วัฒนะ",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-15",
@@ -69,6 +75,7 @@
     {
       "id": "7",
       "ticketNumber": "MED-007",
+      "patientId": "p-007",
       "patientName": "วรพล มีสุข",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-10",
@@ -80,6 +87,7 @@
     {
       "id": "8",
       "ticketNumber": "MED-008",
+      "patientId": "p-008",
       "patientName": "ณัฐกานต์ ใจเย็น",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-16",
@@ -91,6 +99,7 @@
     {
       "id": "9",
       "ticketNumber": "MED-009",
+      "patientId": "p-009",
       "patientName": "ปกรณ์ ศรีสุข",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-16",
@@ -102,6 +111,7 @@
     {
       "id": "10",
       "ticketNumber": "MED-010",
+      "patientId": "p-010",
       "patientName": "รัตนา พรหมดี",
       "department": "ทั่วไป",
       "appointmentDate": "2026-12-16",
@@ -110,6 +120,21 @@
       "createdAt": "2026-12-11T09:40:00.000Z",
       "updatedAt": "2026-12-11T09:40:00.000Z"
     }
+  ],
+  "patients": [
+    { "id": "p-001", "patientName": "สมชาย ใจดี", "phone": "0800000001" },
+    { "id": "p-002", "patientName": "สุดา รักสุขภาพ", "phone": "0800000002" },
+    { "id": "p-003", "patientName": "อรุณ สุขใจ", "phone": "0800000003" },
+    { "id": "p-004", "patientName": "กมลวรรณ แสงทอง", "phone": "0800000004" },
+    { "id": "p-005", "patientName": "ธนกฤต พูนผล", "phone": "0800000005" },
+    { "id": "p-006", "patientName": "พิมพ์ชนก วัฒนะ", "phone": "0800000006" },
+    { "id": "p-007", "patientName": "วรพล มีสุข", "phone": "0800000007" },
+    { "id": "p-008", "patientName": "ณัฐกานต์ ใจเย็น", "phone": "0800000008" },
+    { "id": "p-009", "patientName": "ปกรณ์ ศรีสุข", "phone": "0800000009" },
+    { "id": "p-010", "patientName": "รัตนา พรหมดี", "phone": "0800000010" },
+    { "id": "p-011", "patientName": "Jeff Micer", "phone": "0800000011" },
+    { "id": "p-012", "patientName": "Chanin Jame", "phone": "0800000012" },
+    { "id": "p-013", "patientName": "ผู้ป่วยทดลอง", "phone": "0800000013" }
   ],
   "$schema": "./node_modules/json-server/schema.json"
 }

@@ -28,9 +28,14 @@ export function AppLayout() {
           )}
 
           {role === 'STAFF' && (
-            <NavLink className={linkClassName} to="/clinic/board">
-              เจ้าหน้าที่
-            </NavLink>
+            <>
+              <NavLink className={linkClassName} to="/clinic/board">
+                กระดานคิว
+              </NavLink>
+              <NavLink className={linkClassName} to="/clinic/patients">
+                ผู้ป่วย
+              </NavLink>
+            </>
           )}
 
           <RoleSwitcher />

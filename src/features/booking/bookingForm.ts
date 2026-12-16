@@ -3,6 +3,7 @@ import { TIME_SLOTS } from './slots'
 
 export type BookingInput = {
   patientName: string
+  phone: string
   department: string
   appointmentDate: string
   timeSlot: string
@@ -10,6 +11,7 @@ export type BookingInput = {
 
 export type BookingFieldErrors = {
   patientName?: string
+  phone?: string
   appointmentDate?: string
   timeSlot?: string
 }
@@ -27,6 +29,10 @@ export function validateBookingInput(input: BookingInput): BookingFieldErrors {
 
   if (trimmedName.length < 2) {
     errors.patientName = 'กรุณาระบุชื่อผู้ป่วยอย่างน้อย 2 ตัวอักษร'
+  }
+
+  if (!/^0\d{8,9}$/.test(input.phone)) {
+    errors.phone = 'กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0'
   }
 
   const date = new Date(`${input.appointmentDate}T00:00:00`)

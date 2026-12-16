@@ -11,6 +11,8 @@ import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
 import { getSlotOptions } from '../features/booking/slotAvailability'
 import type { BookingActionData } from '../actions/bookingAction'
 import { getTodayDateString } from '../features/booking/bookingForm'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
 
 
 export function BookingPage() {
@@ -27,6 +29,8 @@ export function BookingPage() {
   const [selectedSlot, setSelectedSlot] = useState(
     actionData?.values?.timeSlot ?? '',
   )
+  const [patientName, setPatientName] = useState(actionData?.values?.patientName ?? '')
+  const [phone, setPhone] = useState(actionData?.values?.phone ?? '')
   const isLoading =
     navigation.state === 'loading' || revalidator.state === 'loading'
   const isSubmitting = navigation.state === 'submitting'
@@ -66,6 +70,7 @@ export function BookingPage() {
           </button>
         </div>
       ) : (
+      <Card>
       <Form method="post" className="space-y-6">
         <input type="hidden" name="department" value={department} />
         <input type="hidden" name="timeSlot" value={selectedSlot} />
@@ -77,12 +82,12 @@ export function BookingPage() {
           >
             ชื่อ-นามสกุลผู้ป่วย
           </label>
-                    <input
-            key={actionData?.values?.patientName ?? 'empty-name'}
+          <input
             id="patientName"
             name="patientName"
             type="text"
-            defaultValue={actionData?.values?.patientName ?? ''}
+            value={patientName}
+            onChange={(event) => setPatientName(event.target.value)}
             placeholder="เช่น สมหญิง มีสุข"
             aria-invalid={Boolean(actionData?.fieldErrors?.patientName)}
             aria-describedby={
@@ -93,6 +98,27 @@ export function BookingPage() {
           {actionData?.fieldErrors?.patientName && (
             <p id="patientName-error" className="mt-1 text-sm text-red-600">
               {actionData.fieldErrors.patientName}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="phone" className="block text-sm font-medium text-slate-700">
+            เบอร์โทรศัพท์
+          </label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            aria-invalid={Boolean(actionData?.fieldErrors?.phone)}
+            aria-describedby={actionData?.fieldErrors?.phone ? 'phone-error' : undefined}
+            className="mt-1 block w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+          />
+          {actionData?.fieldErrors?.phone && (
+            <p id="phone-error" className="mt-1 text-sm text-red-600">
+              {actionData.fieldErrors.phone}
             </p>
           )}
         </div>
@@ -174,14 +200,11 @@ export function BookingPage() {
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'กำลังบันทึกการจอง...' : 'ยืนยันการจองคิว'}
-        </button>
+        </Button>
       </Form>
+      </Card>
       )}
     </section>
   )
