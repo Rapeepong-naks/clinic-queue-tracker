@@ -15,7 +15,7 @@ export function AppLayout() {
       <header className="border-b border-slate-200 bg-white">
         <nav
           aria-label="เมนูหลัก"
-          className="mx-auto flex max-w-5xl items-center gap-2 px-6 py-4"
+          className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3 sm:px-6 sm:py-4"
         >
           <NavLink className="mr-auto text-lg font-bold text-blue-700" to="/">
             MedQueue

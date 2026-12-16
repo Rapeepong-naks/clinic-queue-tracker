@@ -17,3 +17,10 @@ body {
 button {
   font: inherit;
 }
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

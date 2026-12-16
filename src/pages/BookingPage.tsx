@@ -10,6 +10,8 @@ import type { BookingLoaderResult } from '../loaders/bookingLoader'
 import { CLINIC_DEPARTMENTS } from '../features/booking/slots'
 import { getSlotOptions } from '../features/booking/slotAvailability'
 import type { BookingActionData } from '../actions/bookingAction'
+import { getTodayDateString } from '../features/booking/bookingForm'
+
 
 export function BookingPage() {
   const { queues, errorMessage } = useLoaderData() as BookingLoaderResult
@@ -18,11 +20,13 @@ export function BookingPage() {
   const revalidator = useRevalidator()
 
   const department = CLINIC_DEPARTMENTS[0]
+  const today = getTodayDateString()
   const [appointmentDate, setAppointmentDate] = useState(
-    actionData?.values?.appointmentDate ?? '2026-12-16',
+    actionData?.values?.appointmentDate ?? today,
   )
-  const [selectedSlot, setSelectedSlot] = useState('')
-
+  const [selectedSlot, setSelectedSlot] = useState(
+    actionData?.values?.timeSlot ?? '',
+  )
   const isLoading =
     navigation.state === 'loading' || revalidator.state === 'loading'
   const isSubmitting = navigation.state === 'submitting'
@@ -73,17 +77,21 @@ export function BookingPage() {
           >
             ชื่อ-นามสกุลผู้ป่วย
           </label>
-          <input
+                    <input
             key={actionData?.values?.patientName ?? 'empty-name'}
             id="patientName"
             name="patientName"
             type="text"
             defaultValue={actionData?.values?.patientName ?? ''}
             placeholder="เช่น สมหญิง มีสุข"
+            aria-invalid={Boolean(actionData?.fieldErrors?.patientName)}
+            aria-describedby={
+              actionData?.fieldErrors?.patientName ? 'patientName-error' : undefined
+            }
             className="mt-1 block w-full max-w-md rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
           />
           {actionData?.fieldErrors?.patientName && (
-            <p className="mt-1 text-sm text-red-600">
+            <p id="patientName-error" className="mt-1 text-sm text-red-600">
               {actionData.fieldErrors.patientName}
             </p>
           )}

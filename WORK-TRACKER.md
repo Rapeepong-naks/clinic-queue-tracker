@@ -10,14 +10,14 @@
 | - [x] | PB-02 | กำหนด schema และ API contract | |
 | - [x] | PB-03 | ทำ layout, navigation และ routes | |
 | - [x] | PB-04 | Demo role ด้วย Context และ Reducer | |
-| - [ ] | PB-05 | โหลดและแสดง slot ว่าง | |
+| - [x] | PB-05 | โหลดและแสดง slot ว่าง | |
 | - [x] | PB-06 | สร้างการจองพร้อม validation | |
-| - [ ] | PB-07 | แสดง ticket และสถานะ | |
-| - [ ] | PB-08 | ยกเลิก booking | |
-| - [ ] | PB-09 | แสดงคิวบน staff board | |
-| - [ ] | PB-10 | เปลี่ยนสถานะตาม lifecycle | |
-| - [ ] | PB-11 | UI Tailwind และ responsive | |
-| - [ ] | PB-12 | เตรียม flow สาธิต | |
+| - [x] | PB-07 | แสดง ticket และสถานะ | |
+| - [x] | PB-08 | ยกเลิก booking | |
+| - [x] | PB-09 | แสดงคิวบน staff board | |
+| - [x] | PB-10 | เปลี่ยนสถานะตาม lifecycle | |
+| - [x] | PB-11 | UI Tailwind และ responsive | |
+| - [x] | PB-12 | เตรียม flow สาธิต | |
 
 ## Enhancements
 

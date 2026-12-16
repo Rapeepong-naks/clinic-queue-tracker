@@ -14,6 +14,13 @@ export type BookingFieldErrors = {
   timeSlot?: string
 }
 
+export function getTodayDateString(now = new Date()): string {
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
 export function validateBookingInput(input: BookingInput): BookingFieldErrors {
   const errors: BookingFieldErrors = {}
   const trimmedName = input.patientName.trim()
@@ -24,6 +31,8 @@ export function validateBookingInput(input: BookingInput): BookingFieldErrors {
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.appointmentDate)) {
     errors.appointmentDate = 'กรุณาเลือกวันที่นัดหมาย'
+  } else if (input.appointmentDate < getTodayDateString()) {
+    errors.appointmentDate = 'ไม่สามารถเลือกวันที่ย้อนหลังได้'
   }
 
   const isValidSlot = TIME_SLOTS.some((slot) => slot === input.timeSlot)
